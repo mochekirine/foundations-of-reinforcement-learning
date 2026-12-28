@@ -1,0 +1,295 @@
+% ============================================================
+% Report: Foundations of Reinforcement Learning & Visual Error Heatmaps
+% Students: Chekirine Mohamed Cherif / Chouireb Akram Abdelkrim
+% Compile: pdflatex / xelatex / tectonic Report_Foundations_RL_Visual_Heatmaps_EN.tex
+% Figures in the same folder: heatmap_4row.jpg , heatmap_zoom.jpg
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm,top=2.6cm,bottom=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\hypersetup{pdftitle={Foundations of Reinforcement Learning and Visual Error Heatmaps (PSNR vs SSIM vs LPIPS)},
+  pdfauthor={Chekirine Mohamed Cherif and Chouireb Akram Abdelkrim},
+  pdfsubject={Reinforcement Learning project -- lecture deck report and visual error heatmap code explanation}}
+\definecolor{navy}{HTML}{1E3A8A}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{lightgrey}{HTML}{F1F5F9}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{lightgrey},frame=single,rulecolor=\color{gray!40},
+  breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  xleftmargin=6pt,xrightmargin=6pt,framesep=5pt,aboveskip=6pt,belowskip=8pt}
+\captionsetup{font=small,labelfont={bf,color=navy}}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=*,itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.12}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Foundations of RL \& Visual Error Heatmaps}
+\fancyhead[R]{\small Chekirine M.~C. \& Chouireb A.~A.}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\title{\vspace{-1.2cm}\color{navy}\bfseries Foundations of Reinforcement Learning\\ and Visual Error Heatmaps (PSNR vs SSIM vs LPIPS)}
+\author{Project Report \\[4pt] \large Chekirine Mohamed Cherif \\[2pt] \large Chouireb Akram Abdelkrim}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This report accompanies one exported project consisting of two artefacts
+supplied together: (i) an eleven-slide lecture deck, \emph{Foundations of
+Reinforcement Learning}, which walks through learning through interaction, Markov
+decision processes, returns and discounting, value functions, exploration, Monte
+Carlo and temporal-difference learning, SARSA and Q-learning, deep Q-networks,
+continuous control, actor--critic methods, and model-based planning; and (ii) a demo
+notebook, \emph{Theme 1: Visual Error Heatmaps}, which takes one clean photograph,
+applies three controlled distortions (a 1-pixel shift, mild Gaussian blur, and heavy
+JPEG compression), and visualises \emph{where} each image-quality metric locates
+the error --- pixel error (MSE/PSNR), structural error ($1-\mathrm{SSIM}$), and deep
+perceptual error (spatial LPIPS). The report summarises the theory of the deck,
+explains the notebook cell by cell, and reproduces its numerical results by actually
+executing the notebook code: the invisible 1-pixel shift receives the worst PSNR
+(23.79~dB) yet an almost-dark LPIPS map (0.0279), while blur and heavy JPEG --- which
+PSNR rates as \emph{better} --- are flagged far more strongly by SSIM and LPIPS,
+matching human judgement.
+\end{abstract}
+
+\tableofcontents
+\vspace{0.3cm}
+
+% ================================
+\section{Project contents}
+% ================================
+
+\begin{table}[h]
+\centering
+\caption{Files of this project.}
+\label{tab:contents}
+\small
+\begin{tabular}{@{}p{3.0cm}p{11.7cm}@{}}
+\toprule
+\textbf{Folder} & \textbf{Content} \\
+\midrule
+\texttt{presentation/} & \texttt{Foundations\_of\_Reinforcement\_Learning\_Lecture\_Deck.html} --- the 11-slide lecture deck (self-contained HTML). \\
+\texttt{code/} & \texttt{Visual\_Error\_Heatmaps\_PSNR\_SSIM\_LPIPS.ipynb} --- the Theme~1 demo notebook, plus the same code extracted as a single \texttt{.py} file. \\
+\texttt{report/} & This report in LaTeX (\texttt{.tex} source + compiled \texttt{.pdf}), with the two heatmap figures reproduced from the notebook code. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================
+\section{Part I --- The lecture deck: foundations of reinforcement learning}
+% ================================
+
+The deck (\texttt{presentation/}) is a university-style lecture progressing from
+first principles to modern deep RL. Table~\ref{tab:deck} lists its eleven slides
+and the core idea of each.
+
+\begin{table}[h]
+\centering
+\caption{Slides of the lecture deck and their core idea.}
+\label{tab:deck}
+\footnotesize
+\begin{tabular}{@{}p{0.8cm}p{5.2cm}p{8.7cm}@{}}
+\toprule
+\textbf{\#} & \textbf{Slide} & \textbf{Core idea} \\
+\midrule
+1 & Learning Through Interaction & RL differs from supervised learning: the agent's actions influence its future inputs; it learns from rewards obtained by acting in an environment \cite{suttonbarto2018}. \\
+2 & Where Does the Agent End? & The agent/environment boundary: everything not under the agent's control is ``environment''; states are what the agent can condition its decisions on. \\
+3 & The Markov Property \& MDP Chain & A Markov decision process $(S,A,P,R,\gamma)$: the future depends on the present state and action only, $P(s',r\mid s,a)$. \\
+4 & Return \& Discount Factor $\gamma$ & The return $G_t = \sum_{k\ge0} \gamma^k r_{t+k+1}$ scalarises a trajectory; $\gamma \in [0,1]$ trades immediacy against long-term reward and bounds the return. \\
+5 & Value Baselines \& Exploration & $V^\pi(s)=\mathbb{E}_\pi[G_t\mid s_t=s]$ and $Q^\pi(s,a)$; exploration vs exploitation, e.g.\ $\varepsilon$-greedy action selection. \\
+6 & Monte Carlo vs Temporal Difference & MC waits for complete returns (unbiased, high variance); TD bootstraps from current estimates (biased, low variance) --- the bias--variance spectrum. \\
+7 & SARSA, Expected SARSA \& Q-Learning & TD control: on-policy SARSA, Expected SARSA, and off-policy Q-learning with the Bellman optimality update (Eq.~\ref{eq:qlearning}). \\
+8 & Deep Q-Networks \& Dopamine & DQN \cite{mnih2015}: a neural $Q$-function trained with experience replay and a target network --- presented alongside the neuroscience analogy of dopaminergic TD errors. \\
+9 & Direct Optimization \& Continuous Control & Policy-gradient style direct optimisation for continuous actions (the setting of DDPG \cite{lillicrap2016}). \\
+10 & Actor--Critic \& The Striatum & Actor (policy) + critic (value) architectures, again motivated by basal-ganglia neuroscience. \\
+11 & Beyond Model-Free Trial and Error & Model-based methods: learn or plan with a dynamics model (e.g.\ Dyna-style planning) instead of relying only on real interaction. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two equations carry much of the deck. The (one-step) Q-learning update is
+\begin{equation}
+  Q(s,a) \leftarrow Q(s,a) + \alpha\Big[\, r + \gamma \max_{a'} Q(s',a') - Q(s,a) \Big],
+  \label{eq:qlearning}
+\end{equation}
+where the bracketed term is the temporal-difference error. Deep Q-networks
+\cite{mnih2015} replace the table $Q$ by a neural network $Q_\theta$ and, crucially,
+train it on transitions $(s,a,r,s')$ stored in a replay buffer generated by the
+agent's own interaction --- the same ``learn from experience you generate yourself''
+principle that the companion Connect Four project in this submission series exploits.
+
+% ================================
+\section{Part II --- The code: visual error heatmaps (PSNR vs SSIM vs LPIPS)}
+% ================================
+
+The notebook (\texttt{code/}) asks a question scalar quality scores cannot answer:
+\emph{where} does each metric see the damage? It computes, for every distortion,
+both a scalar score and a full $2$D error map per metric family.
+
+\subsection{Setup (cells 1--4)}
+
+Cell~2 installs \texttt{lpips}, \texttt{opencv-python}, \texttt{scikit-image},
+\texttt{matplotlib} and \texttt{pandas}. Cell~4 loads OpenCV, PyTorch, and the
+spatial LPIPS model \texttt{lpips.LPIPS(net="alex", spatial=True)}, whose
+\texttt{spatial=True} mode returns a full-resolution perceptual-distance map
+instead of a single scalar. The device is CUDA when available, otherwise CPU.
+
+\subsection{Reference image (cells 5--6)}
+
+By default the reference is the sample photograph \texttt{skimage.data.astronaut()}
+($512\times512$ RGB, rich in faces and sharp edges) --- so the demo is reproducible
+with no external dataset download. Setting \texttt{USE\_CUSTOM\_UPLOAD = True}
+switches to a user-uploaded photo in Colab (resized to width 512 if larger).
+
+\subsection{Distortions and metrics (cells 7--8)}
+
+Three distortions from the project brief are generated programmatically:
+\begin{itemize}
+  \item \textbf{1-pixel shift:} \texttt{np.roll(img, 1, axis=1)} --- visually (almost) identical;
+  \item \textbf{mild Gaussian blur:} \texttt{cv2.GaussianBlur} with $\sigma = 2.0$;
+  \item \textbf{heavy JPEG:} encode/decode at JPEG quality $Q=8$.
+\end{itemize}
+For each distorted image, \texttt{analyze\_distortion} computes:
+\begin{itemize}
+  \item \textbf{Pixel family:} $\mathrm{MSE} = \frac{1}{N}\sum (x_i - y_i)^2$ and
+        $\mathrm{PSNR} = 10\log_{10}\!\big(255^2 / \mathrm{MSE}\big)$~dB (scikit-image,
+        \texttt{data\_range=255}); the pixel error map is $|x-y|$ averaged over RGB channels;
+  \item \textbf{Structural family:} SSIM \cite{wang2004} with \texttt{full=True}; the SSIM error
+        map is $1 - \mathrm{SSIM}_{map}$ (0 = identical structure, 1 = complete structural loss),
+        averaged over channels;
+  \item \textbf{Deep perceptual family:} spatial LPIPS \cite{zhang2018} on an AlexNet backbone,
+        $ \mathrm{LPIPS}(x,y) = \sum_l w_l \big\| \hat\phi_l(x) - \hat\phi_l(y) \big\|_2^2 $
+        per spatial location of layer $l$ features $\phi_l$ (normalised), giving a $2$D
+        perceptual-distance heatmap whose mean is the scalar LPIPS score.
+\end{itemize}
+Results are collected into a summary table (distortion, MSE, PSNR, SSIM, LPIPS).
+
+\subsection{Visual breakdown and zoom inspector (cells 9--12)}
+
+Cell~10 builds the 4-row $\times$ 3-column figure (distorted image; pixel error;
+SSIM error; spatial LPIPS). To make columns honestly comparable, each heatmap row
+shares one colour scale across the three distortions (99th-percentile
+\texttt{vmax}). Cell~12 repeats the layout on a $160\times160$ crop (the astronaut's
+face by default), where blur softness and the $8\times8$ JPEG blocks become visible
+at projector distance.
+
+\subsection{Results reproduced from the notebook code}
+
+\begin{table}[h]
+\centering
+\caption{Scalar scores reproduced by executing the notebook code on the default
+astronaut image (512$\times$512). MSE/PSNR: pixel family; SSIM: structural;
+LPIPS: deep perceptual (AlexNet, spatial). Arrows: $\downarrow$ lower is better,
+$\uparrow$ higher is better.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Distortion} & \textbf{MSE ($\downarrow$)} & \textbf{PSNR dB ($\uparrow$)} & \textbf{SSIM ($\uparrow$)} & \textbf{LPIPS ($\downarrow$)} \\
+\midrule
+1-pixel shift        & 271.91 & \textbf{23.79} & 0.8408 & \textbf{0.0279} \\
+Mild blur ($\sigma{=}2.0$) & 205.20 & 25.01 & 0.8228 & 0.3187 \\
+Heavy JPEG ($Q{=}8$) & \textbf{164.12} & 25.98 & \textbf{0.7395} & 0.2368 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.92\textwidth]{heatmap_4row.jpg}
+\caption{The notebook's 4-row visual breakdown, reproduced by executing its code on
+the default astronaut image. Row~1: distorted images. Row~2: pixel error --- the
+invisible 1-pixel shift lights up every sharp edge. Row~3: structural error
+($1-\mathrm{SSIM}$). Row~4: spatial LPIPS --- almost dark for the shift, glowing for
+blur and JPEG. Shared 99th-percentile colour scales per row.}
+\label{fig:fourrow}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\textwidth]{heatmap_zoom.jpg}
+\caption{Zoomed-in inspector ($160\times160$ crop) from the same executed notebook:
+JPEG $8\times8$ blocks and blurred edges become directly visible, while the pixel
+error row still condemns the (invisible) 1-pixel shift.}
+\label{fig:zoom}
+\end{figure}
+
+The numbers in Table~\ref{tab:results} verify the notebook's own talking points
+(cell~13) exactly:
+\begin{itemize}
+  \item The \textbf{1-pixel shift looks identical} to the eye, yet receives the
+        \emph{worst} PSNR of the three distortions (23.79~dB) and a blazing pixel-error
+        map along every edge --- while its LPIPS map stays almost completely dark
+        (0.0279), because convolutional features tolerate tiny translations.
+  \item \textbf{Mild blur} looks deceptively mild in raw pixels (PSNR 25.01~dB) but is
+        flagged by SSIM (0.8228) and, most strongly, by LPIPS (0.3187, the worst of the three).
+  \item \textbf{Heavy JPEG} ($Q{=}8$) is visibly broken with clear $8\times8$ blocking in
+        the zoom (Figure~\ref{fig:zoom}), yet PSNR ranks it \emph{best} (25.98~dB);
+        SSIM (0.7395) and LPIPS (0.2368) correctly rate it as severely degraded.
+\end{itemize}
+In short: pixel mathematics (MSE/PSNR) measures coordinate-wise agreement and can
+disagree with perception in both directions, SSIM adds local structural sensitivity,
+and deep perceptual features (LPIPS) align best with human judgement on these
+distortions \cite{zhang2018}.
+
+% ================================
+\section{How to run}
+% ================================
+
+Open the notebook in \texttt{code/} in Google Colab
+(\texttt{Runtime $\rightarrow$ Change runtime type $\rightarrow$ T4 GPU} for instant
+LPIPS maps; CPU also works) and run all cells. The single-file
+\texttt{.py} extraction in the same folder runs the same pipeline as a script.
+Open the HTML lecture deck in \texttt{presentation/}
+in any browser to view the slides.
+
+% ================================
+\section{Limitations}
+% ================================
+
+\begin{itemize}
+  \item Results are shown for one reference image (the skimage astronaut sample by
+        default); conclusions are qualitative per-distortion, not a benchmark over a dataset.
+  \item LPIPS uses an AlexNet backbone with its published weights; other backbones
+        (VGG, SqueezeNet) give different absolute distances.
+  \item The SSIM error map averages the per-channel SSIM map; LPIPS spatial maps are
+        at feature-map resolution and upsampled by the library.
+  \item The notebook as delivered contained no saved cell outputs; the table and
+        figures in this report were reproduced by executing its code unchanged.
+\end{itemize}
+
+% ================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+% ================================
+
+\begin{thebibliography}{9}
+\bibitem{suttonbarto2018} R.~S. Sutton and A.~G. Barto.
+  \emph{Reinforcement Learning: An Introduction}, 2nd edition. MIT Press, 2018.
+
+\bibitem{mnih2015} V.~Mnih, K.~Kavukcuoglu, D.~Silver, et al.
+  Human-level control through deep reinforcement learning.
+  \emph{Nature}, 518(7540):529--533, 2015.
+
+\bibitem{lillicrap2016} T.~P. Lillicrap, J.~J. Hunt, A.~Pritzel, et al.
+  Continuous control with deep reinforcement learning.
+  In \emph{International Conference on Learning Representations (ICLR)}, 2016.
+
+\bibitem{wang2004} Z.~Wang, A.~C. Bovik, H.~R. Sheikh, and E.~P. Simoncelli.
+  Image quality assessment: from error visibility to structural similarity.
+  \emph{IEEE Transactions on Image Processing}, 13(4):600--612, 2004.
+
+\bibitem{zhang2018} R.~Zhang, P.~Isola, A.~A. Efros, E.~Shechtman, and O.~Wang.
+  The unreasonable effectiveness of deep features as a perceptual metric.
+  In \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2018.
+\end{thebibliography}
+
+\end{document}
