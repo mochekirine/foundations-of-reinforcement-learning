@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Foundations of Reinforcement Learning — University Lecture Deck</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series, in order of use */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 46%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --sky-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+      --mint-border: 1px solid color-mix(in srgb, var(--data-3) 38%, transparent);
+      --coral-border: 1px solid color-mix(in srgb, var(--data-4) 40%, transparent);
+      --heat-1: color-mix(in srgb, var(--primary) 12%, var(--surface-container));
+      --heat-2: color-mix(in srgb, var(--primary) 22%, var(--surface-container));
+      --heat-3: color-mix(in srgb, var(--primary) 34%, var(--surface-container));
+      --heat-goal: color-mix(in srgb, var(--data-3) 26%, var(--surface-container));
+      --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Type scale */
+      --display-size: clamp(2rem, 1.35rem + 2.1vw, 3rem);
+      --headline-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.25rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.91rem + 0.16vw, 1.03125rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 480ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Shell layout */
+    .deck-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      flex: 1;
+    }
+
+    .deck-shell * { min-width: 0; }
+
+    /* Header */
+    .deck-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .deck-subtitle {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      letter-spacing: var(--heading-tracking);
+    }
+
+    .deck-subtitle em {
+      color: var(--primary);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .slide-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .pill-btn {
+      min-width: 34px;
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .pill-btn.is-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-toggle {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+
+    .btn-toggle:hover:not(:disabled) {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    .btn-toggle.is-selected {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: var(--sky-border);
+    }
+
+    .btn-toggle.is-selected-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: var(--brass-border);
+    }
+
+    /* Slide Stage */
+    .deck-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-card {
+      background-color: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+      gap: var(--space-xl);
+      align-items: start;
+      flex: 1;
+    }
+
+    .slide-card.is-active {
+      display: grid;
+      animation: slideEnter var(--dur-medium) var(--ease-out) both;
+    }
+
+    @keyframes slideEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-narrative {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .slide-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .slide-number-badge {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: var(--brass-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .slide-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .slide-title.is-display {
+      font-size: var(--display-size);
+    }
+
+    .slide-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .slide-thesis {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      border-left: 2px solid var(--primary);
+      padding-left: var(--space-md);
+      max-width: 58ch;
+    }
+
+    .key-points {
+      list-style: none;
+      margin: var(--space-xs) 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .key-points li {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .key-points li strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .slide-card.is-active .key-points li:nth-child(1) {
+      animation: staggerItem var(--dur-medium) var(--ease-out) 60ms both;
+    }
+    .slide-card.is-active .key-points li:nth-child(2) {
+      animation: staggerItem var(--dur-medium) var(--ease-out) 130ms both;
+    }
+    .slide-card.is-active .key-points li:nth-child(3) {
+      animation: staggerItem var(--dur-medium) var(--ease-out) 200ms both;
+    }
+
+    @keyframes staggerItem {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Math expression styling */
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .formula-math {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      color: var(--on-surface);
+      letter-spacing: 0.01em;
+    }
+
+    .formula-math .var-brass {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    .formula-math .var-sky {
+      color: var(--tertiary);
+      font-style: italic;
+    }
+
+    .formula-math .var-mint {
+      color: var(--data-3);
+      font-style: italic;
+    }
+
+    .math-inline {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      color: var(--tertiary);
+    }
+
+    /* Observation Well (right column) */
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      min-height: 430px;
+    }
+
+    .well-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .well-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .well-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .viz-frame {
+      width: 100%;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .viz-frame svg,
+    .viz-frame canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .telemetry-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .telemetry-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .telemetry-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .telemetry-val.is-brass { color: var(--primary); }
+    .telemetry-val.is-sky { color: var(--tertiary); }
+    .telemetry-val.is-mint { color: var(--data-3); }
+    .telemetry-val.is-coral { color: var(--data-4); }
+
+    /* Input slider controls with visible labels above */
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .control-label-row strong {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 40px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Slide 4 Discount bars */
+    .path-compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .path-panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+
+    .path-panel.is-winner {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 6%, var(--surface-container));
+    }
+
+    .step-bar-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 56px;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .bar-fill.is-brass { background: var(--data-1); }
+    .bar-fill.is-sky { background: var(--data-2); }
+    .bar-fill.is-coral { background: var(--data-4); }
+
+    /* Slide 5 Maze Grid */
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      width: 100%;
+      max-width: 470px;
+      margin: 0 auto;
+    }
+
+    .maze-cell {
+      aspect-ratio: 1.12;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+
+    .maze-cell.is-wall {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        var(--outline-variant) 6px,
+        var(--outline-variant) 7px
+      );
+    }
+
+    .maze-cell.is-goal {
+      background: var(--heat-goal);
+      border: var(--mint-border);
+    }
+
+    .maze-cell.is-agent {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .maze-coord {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      color: var(--on-surface-variant);
+      align-self: flex-start;
+    }
+
+    .maze-arrow {
+      font-family: var(--font-label);
+      font-size: 1.15rem;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .maze-q {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .agent-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+    }
+
+    /* Slide 6 MC vs TD Tracks */
+    .propagation-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      width: 100%;
+    }
+
+    .prop-track {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .prop-nodes {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .prop-node {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-xs);
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+
+    .prop-node.is-visited {
+      border-color: var(--tertiary);
+      background: var(--sky-tint);
+    }
+
+    .prop-node.is-updated {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+      transform: translateY(-2px);
+    }
+
+    .prop-node.is-detour {
+      border-color: var(--data-4);
+      background: var(--coral-tint);
+    }
+
+    /* Slide 11 Frontier Cards */
+    .frontier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .frontier-btn {
+      text-align: left;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .frontier-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .frontier-btn.is-selected {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+    }
+
+    /* Overview Grid */
+    .overview-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .overview-grid.is-active {
+      display: grid;
+      animation: slideEnter var(--dur-medium) var(--ease-out) both;
+    }
+
+    .overview-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .overview-card:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .overview-card.is-current {
+      border-color: var(--primary);
+    }
+
+    .overview-card h3 {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .overview-card h3 em {
+      color: var(--primary);
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .overview-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Footer Navigation */
+    .deck-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .progress-cluster {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .progress-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .progress-track {
+      height: 4px;
+      width: 100%;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-medium) var(--ease-out);
+    }
+
+    .sources-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+    }
+
+    /* SVG shared classes (no inline hex) */
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+      letter-spacing: 0.05em;
+    }
+
+    .svg-label-strong {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+
+    .svg-label-brass {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--primary);
+    }
+
+    .svg-label-sky {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--tertiary);
+    }
+
+    .svg-label-mint {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--data-3);
+    }
+
+    .svg-box {
+      fill: var(--surface-container);
+      stroke: var(--outline-variant);
+      stroke-width: 1.25;
+    }
+
+    .svg-box-brass {
+      fill: var(--brass-tint);
+      stroke: var(--primary);
+      stroke-width: 1.5;
+    }
+
+    .svg-box-sky {
+      fill: var(--sky-tint);
+      stroke: var(--tertiary);
+      stroke-width: 1.5;
+    }
+
+    .svg-box-mint {
+      fill: var(--mint-tint);
+      stroke: var(--data-3);
+      stroke-width: 1.5;
+    }
+
+    .svg-line-context {
+      stroke: var(--data-context);
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    .svg-line-brass {
+      stroke: var(--data-1);
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .svg-line-sky {
+      stroke: var(--data-2);
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .svg-line-mint {
+      stroke: var(--data-3);
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .svg-line-coral {
+      stroke: var(--data-4);
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .svg-gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .pulse-ring {
+      transition: r var(--dur-long) var(--ease-out), stroke var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -36; }
+    }
+
+    .svg-flow {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.4s linear infinite;
+    }
+
+
+    /* COVER SLIDE */
+    .slide-card.is-cover { grid-template-columns: 1fr; align-items: center; justify-items: center; text-align: center; min-height: 70vh; position: relative; overflow: hidden; }
+    .cover-inner { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); max-width: 860px; width: 100%; padding: var(--space-lg) 0; }
+    .cover-uni { font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--tertiary); line-height: 1.8; }
+    .cover-rule { width: 72px; height: 1px; background: var(--primary); border: 0; margin: 0; }
+    .cover-title { font-family: var(--font-headline); font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem); font-weight: 500; letter-spacing: var(--heading-tracking); line-height: 1.08; margin: 0; color: var(--on-surface); }
+    .cover-title em { color: var(--primary); font-style: italic; font-weight: 400; }
+    .cover-sub { font-family: var(--font-headline); font-style: italic; font-size: var(--subhead-size); color: var(--on-surface-variant); margin: 0; }
+    .cover-people { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); width: 100%; margin-top: var(--space-md); text-align: left; }
+    .cover-box { background: var(--surface-container); border: var(--hairline-strong); border-radius: var(--rounded-lg); box-shadow: var(--panel-highlight); padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm); }
+    .cover-box .coord-label { color: var(--primary); }
+    .cover-box ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+    .cover-box li, .cover-box p { font-family: var(--font-headline); font-size: var(--subhead-size); color: var(--on-surface); margin: 0; }
+    @media (max-width: 640px) { .cover-people { grid-template-columns: 1fr; } }
+
+    @media (max-width: 920px) {
+      .slide-card.is-active {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg);
+        gap: var(--space-lg);
+      }
+      .observation-well {
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .deck-shell {
+        padding: var(--space-sm) var(--space-md) var(--space-md);
+      }
+      .path-compare-grid,
+      .frontier-grid {
+        grid-template-columns: 1fr;
+      }
+      .prop-nodes {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .slide-pills {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .deck-shell { padding-left: max(var(--space-lg), env(safe-area-inset-left)); padding-right: max(var(--space-lg), env(safe-area-inset-right)); padding-bottom: max(var(--space-lg), env(safe-area-inset-bottom)); }
+    .maze-wrap { position: relative; width: 100%; max-width: 470px; margin: 0 auto; }
+    .maze-wrap .maze-grid { margin: 0; max-width: none; }
+    #maze-robot { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; transition: transform 240ms var(--ease-out), width 200ms, height 200ms; }
+    #maze-robot svg { width: 100%; height: 100%; fill: var(--primary-container); stroke: var(--primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .maze-cell.is-trail { border-color: var(--tertiary); box-shadow: inset 0 0 0 1px var(--tertiary); }
+    .telemetry-val.is-small { font-size: 0.78rem; line-height: 1.35; }
+    .tile-wide { grid-column: 1 / -1; }
+    .viz-frame svg text { user-select: none; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <marker id="arrow-brass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" style="fill:var(--data-1)"/></marker>
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" style="fill:var(--data-2)"/></marker>
+    <marker id="arrow-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" style="fill:var(--data-3)"/></marker>
+  </defs></svg>
+  <div class="deck-shell">
+    <header class="deck-header">
+      <div class="brand-block">
+        <span class="coord-label">CS · Machine Learning &amp; Decision Theory</span>
+        <div class="deck-subtitle">Foundations of <em>Reinforcement Learning</em></div>
+      </div>
+
+      <div class="header-controls">
+        <div class="slide-pills" id="slide-pills" aria-label="Jump to slide"></div>
+        <button type="button" class="btn btn-toggle" id="btn-overview" onclick="toggleOverview()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>All Slides</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="deck-stage">
+      <!-- OVERVIEW GRID -->
+      <section class="overview-grid" id="overview-grid" aria-label="Slide overview"></section>
+
+      <!-- COVER PAGE -->
+      <article class="slide-card is-cover is-active" data-slide="cover">
+        <div class="cover-inner">
+          <div class="cover-uni">University of Djilali Bounaama<br>Khemis Miliana</div>
+          <hr class="cover-rule">
+          <h1 class="cover-title">Foundations of <em>Reinforcement Learning</em></h1>
+          <p class="cover-sub">University Lecture Deck</p>
+          <hr class="cover-rule">
+          <div class="cover-people">
+            <div class="cover-box">
+              <span class="coord-label">Presented by</span>
+              <ul>
+                <li>Chekirine Mohamed Cherif</li>
+                <li>Chouireb Akram Abdelkrim</li>
+              </ul>
+            </div>
+            <div class="cover-box">
+              <span class="coord-label">Supervised by</span>
+              <p>Mr. Goudjil</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 1: INTRODUCTION -->
+      <article class="slide-card" data-slide="0">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 02 / 12</span>
+            <span class="coord-label">Trial, Error &amp; Agency</span>
+          </div>
+          <h1 class="slide-title is-display">Learning Through <em>Interaction</em></h1>
+          <p class="slide-thesis">When explicit instructions fail—like tying a shoe or walking—an agent learns behavior directly from reward feedback.</p>
+          <ul class="key-points">
+            <li><strong>Beyond Explicit Rules:</strong> Computers execute rigid arithmetic effortlessly, yet everyday physical tasks involve intractable forces, friction, and joint dynamics.</li>
+            <li><strong>Closed-Loop Learning:</strong> Like biological trial and error, RL reinforces high-reward trajectories and discourages poor outcomes.</li>
+            <li><strong>Modern Milestones:</strong> Scaled from Atari pixels (2013) to Go (2016), Dota 2 (2018), dexterous robotics (2019), and learned world models.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Interactive Loop · Milestones (2013–2023)</span>
+            <div class="well-controls" id="s1-controls">
+              <button type="button" class="btn btn-toggle is-selected-brass" onclick="selectMilestone(0, this)">Atari '13</button>
+              <button type="button" class="btn btn-toggle" onclick="selectMilestone(1, this)">AlphaGo '16</button>
+              <button type="button" class="btn btn-toggle" onclick="selectMilestone(2, this)">OpenAI 5 '18</button>
+              <button type="button" class="btn btn-toggle" onclick="selectMilestone(3, this)">Rubik's '19</button>
+            </div>
+          </div>
+          <div class="viz-frame" style="min-height: 240px;">
+            <svg viewBox="0 0 480 230" aria-hidden="true">
+              
+              <!-- Agent Box -->
+              <rect x="30" y="75" width="145" height="80" rx="6" class="svg-box-brass"></rect>
+              <text x="102" y="109" text-anchor="middle" class="svg-label-brass">AGENT (π)</text>
+              <text x="102" y="129" text-anchor="middle" class="svg-label" id="s1-agent-sub">DQN Policy</text>
+              <!-- Environment Box -->
+              <rect x="305" y="75" width="145" height="80" rx="6" class="svg-box-sky"></rect>
+              <text x="377" y="109" text-anchor="middle" class="svg-label-sky">ENVIRONMENT</text>
+              <text x="377" y="129" text-anchor="middle" class="svg-label" id="s1-env-sub">Atari Frame Buffer</text>
+              <!-- Top Action Arc -->
+              <path d="M 175 95 C 215 38, 265 38, 303 95" class="svg-line-brass svg-flow" marker-end="url(#arrow-brass)"></path>
+              <text x="240" y="34" text-anchor="middle" class="svg-label-brass">ACTION a<tspan dy="3" font-size="8">t</tspan></text>
+              <!-- Bottom State Arc -->
+              <path d="M 305 138 C 265 190, 215 190, 177 138" class="svg-line-sky svg-flow" marker-end="url(#arrow-sky)"></path>
+              <text x="240" y="198" text-anchor="middle" class="svg-label-sky">STATE s<tspan dy="3" font-size="8">t+1</tspan></text>
+              <!-- Middle Reward Line -->
+              <path d="M 305 115 L 178 115" class="svg-line-mint svg-flow" marker-end="url(#arrow-mint)"></path>
+              <text x="240" y="108" text-anchor="middle" class="svg-label-mint">REWARD r<tspan dy="3" font-size="8">t</tspan></text>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Milestone</span>
+              <span class="telemetry-val is-brass" id="s1-year">2013 · Atari DQN</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">State Space</span>
+              <span class="telemetry-val is-sky" id="s1-state">Raw Screen Pixels</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Action Space</span>
+              <span class="telemetry-val is-mint" id="s1-action">Joystick Moves</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: AGENT-ENVIRONMENT BOUNDARY -->
+      <article class="slide-card" data-slide="1">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 03 / 12</span>
+            <span class="coord-label">Problem Formulation</span>
+          </div>
+          <h2 class="slide-title">Where Does the <em>Agent</em> End?</h2>
+          <p class="slide-thesis">The boundary between agent and environment is defined strictly by direct control, not physical skin.</p>
+          <ul class="key-points">
+            <li><strong>Agent (Direct Control):</strong> Whatever components you directly command or optimize (e.g., neural signals, limb torques, or steering commands).</li>
+            <li><strong>Environment (Indirect Influence):</strong> Everything outside your direct command that responds with observations and rewards.</li>
+            <li><strong>Design Leverage:</strong> Choosing where to draw the boundary lets engineers structure a task at the most tractable timescale.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Interactive Boundary · Driving Abstraction</span>
+            <div class="well-controls" id="s2-controls">
+              <button type="button" class="btn btn-toggle is-selected-brass" onclick="setBoundaryLevel(0, this)">Program A: Limbs</button>
+              <button type="button" class="btn btn-toggle" onclick="setBoundaryLevel(1, this)">Program B: Car</button>
+              <button type="button" class="btn btn-toggle" onclick="setBoundaryLevel(2, this)">Program C: Road</button>
+            </div>
+          </div>
+          <div class="viz-frame" style="min-height: 250px;">
+            <svg viewBox="0 0 440 254" aria-hidden="true">
+              <!-- Outer Road Ring -->
+              <ellipse cx="220" cy="120" rx="195" ry="102" class="svg-box"></ellipse>
+              <text x="220" y="34" text-anchor="middle" class="svg-label">TRAFFIC &amp; ROAD</text>
+              <!-- Car Ring -->
+              <ellipse cx="220" cy="126" rx="145" ry="76" class="svg-box"></ellipse>
+              <text x="220" y="66" text-anchor="middle" class="svg-label">CAR CHASSIS &amp; PEDALS</text>
+              <!-- Body/Limbs Ring -->
+              <ellipse cx="220" cy="132" rx="96" ry="50" class="svg-box"></ellipse>
+              <text x="220" y="97" text-anchor="middle" class="svg-label">MUSCLES &amp; LIMBS</text>
+              <!-- Brain Core -->
+              <ellipse cx="220" cy="138" rx="46" ry="24" class="svg-box-sky"></ellipse>
+              <text x="220" y="142" text-anchor="middle" class="svg-label-sky">BRAIN</text>
+              <!-- Animated Active Control Boundary -->
+              <ellipse id="s2-boundary-ring" cx="220" cy="138" rx="52" ry="29" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="6 4" class="pulse-ring"></ellipse>
+              <text id="s2-boundary-tag" x="220" y="248" text-anchor="middle" class="svg-label-brass">AGENT BOUNDARY: PROGRAM A</text>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Agent</span>
+              <span class="telemetry-val is-brass" id="s2-agent">Brain</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Action (a_t)</span>
+              <span class="telemetry-val is-mint" id="s2-action">Neural Firing</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Environment</span>
+              <span class="telemetry-val is-sky" id="s2-env">Limbs &amp; Joints</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">State (s_t)</span>
+              <span class="telemetry-val" id="s2-state">Joint Angles</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: MARKOV DECISION PROCESSES -->
+      <article class="slide-card" data-slide="2">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 04 / 12</span>
+            <span class="coord-label">Markov Decision Processes</span>
+          </div>
+          <h2 class="slide-title">The <em>Markov Property</em> &amp; MDP Chain</h2>
+          <p class="slide-thesis">An MDP models interaction as a discrete sequence where the current state holds everything needed to predict the next.</p>
+          <div class="formula-box">
+            <span class="coord-label">Trajectory &amp; Transition Law</span>
+            <div class="formula-math">
+              <span class="var-sky">s</span><sub>0</sub>, <span class="var-brass">a</span><sub>0</sub>, <span class="var-mint">r</span><sub>0</sub>, <span class="var-sky">s</span><sub>1</sub>, <span class="var-brass">a</span><sub>1</sub>, <span class="var-mint">r</span><sub>1</sub> …
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              P(<span class="var-sky">s</span><sub>t+1</sub>, <span class="var-mint">r</span><sub>t</sub> | <span class="var-sky">s</span><sub>t</sub>, <span class="var-brass">a</span><sub>t</sub>)
+            </div>
+          </div>
+          <ul class="key-points">
+            <li><strong>Episodes vs. Continuing Tasks:</strong> Sequences either end in a terminal state (one game) or run indefinitely.</li>
+            <li><strong>Memoryless Sufficiency:</strong> Each state depends solely on the immediately prior state and action—never distant history.</li>
+            <li><strong>Engineering the State:</strong> Position alone leaves a flying ball ambiguous; appending velocity <span class="math-inline">(v_x, v_y)</span> restores the Markov property.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+  <div class="well-header">
+    <span class="well-title">Ball Catch · State Sufficiency</span>
+    <div class="well-controls">
+      <button type="button" class="btn btn-toggle is-selected" id="s3-btn-non" onclick="setMarkovMode(false)">Position Only</button>
+      <button type="button" class="btn btn-toggle" id="s3-btn-yes" onclick="setMarkovMode(true)">Position + Velocity</button>
+      <button type="button" class="btn btn-primary" onclick="throwBall()">Throw Ball</button>
+    </div>
+  </div>
+  <div class="viz-frame" style="min-height: 240px;">
+    <svg viewBox="0 0 460 220" aria-hidden="true">
+      <line x1="20" y1="190" x2="440" y2="190" class="svg-gridline"></line>
+      <rect id="s3-zone" x="250" y="193" width="170" height="6" rx="2" style="fill:var(--coral-tint);stroke:var(--data-4);stroke-dasharray:4 3"></rect>
+      <text id="s3-zone-lbl" x="335" y="214" text-anchor="middle" class="svg-label" style="fill:var(--data-4)">POSSIBLE LANDING ZONE</text>
+      <rect id="s3-paddle" x="297" y="176" width="76" height="12" rx="3" class="svg-box-sky"></rect>
+      <polyline id="s3-trail" points="" fill="none" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="3 4"></polyline>
+      <line id="s3-vel" x1="0" y1="0" x2="0" y2="0" class="svg-line-brass" marker-end="url(#arrow-brass)" style="display:none"></line>
+      <circle id="s3-land" cx="378" cy="176" r="5" style="fill:var(--data-3);display:none"></circle>
+      <circle id="s3-ball" cx="30" cy="150" r="10" style="fill:var(--primary)"></circle>
+      <text id="s3-msg" x="230" y="30" text-anchor="middle" class="svg-label-strong">Press “Throw Ball”</text>
+    </svg>
+  </div>
+  <div class="telemetry-grid">
+    <div class="telemetry-tile"><span class="telemetry-label">State Vector</span><span class="telemetry-val is-sky" id="s3-vec">[ x, y ]</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">Markov Status</span><span class="telemetry-val is-coral" id="s3-status">Violated (Ambiguous)</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">Prediction</span><span class="telemetry-val" id="s3-pred">Many Possible Landings</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">This Mode</span><span class="telemetry-val is-brass" id="s3-rate">— no throws yet</span></div>
+  </div>
+</div>
+      </article>
+
+      <!-- SLIDE 4: REWARD DYNAMICS & DISCOUNTING -->
+      <article class="slide-card" data-slide="3">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 05 / 12</span>
+            <span class="coord-label">Reward Dynamics</span>
+          </div>
+          <h2 class="slide-title">Return &amp; <em>Discount Factor</em> γ</h2>
+          <p class="slide-thesis">Optimal behavior maximizes cumulative discounted return G_t—balancing immediate rewards against delayed payoffs.</p>
+          <div class="formula-box">
+            <span class="coord-label">Discounted Return</span>
+            <div class="formula-math">
+              <span class="var-brass">G</span><sub>t</sub> = <span class="var-mint">r</span><sub>t</sub> + <span class="var-sky">γ</span><span class="var-mint">r</span><sub>t+1</sub> + <span class="var-sky">γ</span><sup>2</sup><span class="var-mint">r</span><sub>t+2</sub> + … = Σ <span class="var-sky">γ</span><sup>k</sup><span class="var-mint">r</span><sub>t+k</sub>
+            </div>
+          </div>
+          <ul class="key-points">
+            <li><strong>Policy Objective:</strong> Find <span class="math-inline">π(a|s)</span> that maximizes expected total return <span class="math-inline">G_t</span>, not just immediate <span class="math-inline">r_t</span>.</li>
+            <li><strong>Horizon Parameter γ ∈ [0, 1]:</strong> Near <span class="math-inline">0</span> produces myopic agents; near <span class="math-inline">1</span> values distant future rewards.</li>
+            <li><strong>Finite Bounds:</strong> In non-terminating tasks, <span class="math-inline">γ &lt; 1</span> keeps infinite reward sums bounded.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Interactive Calculator · Delayed Gratification</span>
+          </div>
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-gamma">Discount Factor (γ)</label>
+              <strong id="gamma-readout">0.80</strong>
+            </div>
+            <input type="range" id="slider-gamma" min="0" max="0.99" step="0.01" value="0.80" oninput="updateGamma(this.value)">
+          </div>
+          <div class="path-compare-grid">
+            <div class="path-panel" id="path-myopic">
+              <span class="coord-label">Path A · Short-Term Temptation</span>
+              <div class="step-bar-row"><span>t=0</span><div class="bar-track"><div class="bar-fill is-sky" id="b-a0" style="width: 25%;"></div></div><span>+5.00</span></div>
+              <div class="step-bar-row"><span>t=1</span><div class="bar-track"><div class="bar-fill is-sky" style="width: 0%;"></div></div><span>0.00</span></div>
+              <div class="step-bar-row"><span>t=2</span><div class="bar-track"><div class="bar-fill is-sky" style="width: 0%;"></div></div><span>0.00</span></div>
+              <div class="step-bar-row"><span>t=3</span><div class="bar-track"><div class="bar-fill is-sky" style="width: 0%;"></div></div><span>0.00</span></div>
+              <div class="telemetry-tile">
+                <span class="telemetry-label">Return G_0</span>
+                <span class="telemetry-val is-sky" id="g-myopic">+5.00</span>
+              </div>
+            </div>
+            <div class="path-panel is-winner" id="path-delayed">
+              <span class="coord-label">Path B · Delayed Payoff (-1, -1, -1, +20)</span>
+              <div class="step-bar-row"><span>t=0</span><div class="bar-track"><div class="bar-fill is-coral" id="b-t0" style="width: 5%;"></div></div><span id="d-t0">-1.00</span></div>
+              <div class="step-bar-row"><span>t=1</span><div class="bar-track"><div class="bar-fill is-coral" id="b-t1" style="width: 10%;"></div></div><span id="d-t1">-0.80</span></div>
+              <div class="step-bar-row"><span>t=2</span><div class="bar-track"><div class="bar-fill is-coral" id="b-t2" style="width: 8%;"></div></div><span id="d-t2">-0.64</span></div>
+              <div class="step-bar-row"><span>t=3</span><div class="bar-track"><div class="bar-fill is-brass" id="b-t3" style="width: 85%;"></div></div><span id="d-t3">+10.24</span></div>
+              <div class="telemetry-tile">
+                <span class="telemetry-label">Return G_0</span>
+                <span class="telemetry-val is-brass" id="g-delayed">+7.80</span>
+              </div>
+            </div>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Preferred Policy</span>
+              <span class="telemetry-val is-brass" id="gamma-winner">Path B (Farsighted)</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Crossover (G<sub>B</sub> = 5)</span>
+              <span class="telemetry-val">γ ≈ 0.71</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: VALUE FUNCTIONS & EXPLORATION -->
+      <article class="slide-card" data-slide="4">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 06 / 12</span>
+            <span class="coord-label">Value Functions &amp; ε-Greedy</span>
+          </div>
+          <h2 class="slide-title">Value Baselines &amp; <em>Exploration</em></h2>
+          <p class="slide-thesis">Value functions estimate expected future return, guiding action selection while ε-greedy preserves discovery.</p>
+          <div class="formula-box">
+            <span class="coord-label">State &amp; Action Values</span>
+            <div class="formula-math">
+              <span class="var-sky">V</span><sup>π</sup>(s) = Σ π(a|s) <span class="var-brass">Q</span><sup>π</sup>(s,a)
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              <span class="var-brass">Q</span>*(s,a) = max<sub>π</sub> Q<sup>π</sup>(s,a)
+            </div>
+          </div>
+          <ul class="key-points">
+            <li><strong>V(s) vs. Q(s, a):</strong> <span class="math-inline">V</span> scores a state overall; <span class="math-inline">Q</span> scores taking action <span class="math-inline">a</span> in <span class="math-inline">s</span> and following <span class="math-inline">π</span> thereafter.</li>
+            <li><strong>Generalized Policy Iteration:</strong> Improving <span class="math-inline">Q</span> refines <span class="math-inline">π</span>, which alters future returns, cycling toward <span class="math-inline">Q*</span>.</li>
+            <li><strong>Exploration vs. Exploitation:</strong> Decaying <span class="math-inline">ε</span> (e.g., <span class="math-inline">0.9 → 0.1</span>) balances random sampling against greedy exploitation.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+  <div class="well-header">
+    <span class="well-title">Robot Maze · γ=0.8, α=0.3, r=−1/step, Goal=0</span>
+    <div class="well-controls" id="maze-controls">
+      <button type="button" class="btn btn-primary lockable" onclick="mazeStepEpisode()">Watch Robot</button>
+      <button type="button" class="btn btn-secondary lockable" onclick="mazeTrain(50)">Train +50 Fast</button>
+      <button type="button" class="btn btn-toggle" onclick="mazeReset()">Reset</button>
+    </div>
+  </div>
+  <div class="control-field">
+    <div class="control-label-row"><label for="slider-eps">Exploration Rate (ε)</label><strong id="eps-readout">0.25</strong></div>
+    <input type="range" id="slider-eps" min="0.05" max="0.95" step="0.05" value="0.25" oninput="updateEpsilon(this.value)">
+  </div>
+  <div class="maze-wrap">
+    <div class="maze-grid" id="maze-grid" aria-label="5 by 3 grid maze"></div>
+    <div id="maze-robot" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.4"/><circle cx="14.5" cy="13" r="1.4"/><path d="M12 8V5M9 19v2M15 19v2"/><circle cx="12" cy="4" r="1.2"/></svg></div>
+  </div>
+  <div class="telemetry-grid">
+    <div class="telemetry-tile"><span class="telemetry-label">Episodes</span><span class="telemetry-val is-sky" id="maze-ep">0</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">Last Return</span><span class="telemetry-val is-brass" id="maze-ret">—</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">Greedy Policy</span><span class="telemetry-val is-mint" id="maze-greedy">Not learned yet</span></div>
+    <div class="telemetry-tile tile-wide"><span class="telemetry-label">Last Q-Update</span><span class="telemetry-val is-small" id="maze-last">—</span></div>
+  </div>
+</div>
+      </article>
+
+      <!-- SLIDE 6: CREDIT ASSIGNMENT: MONTE CARLO VS TD -->
+      <article class="slide-card" data-slide="5">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 07 / 12</span>
+            <span class="coord-label">Credit Assignment</span>
+          </div>
+          <h2 class="slide-title">Monte Carlo vs. <em>Temporal Difference</em></h2>
+          <p class="slide-thesis">Instead of waiting for an episode to finish, TD learning bootstraps step-by-step from the very next estimate.</p>
+          <ul class="key-points">
+            <li><strong>Monte Carlo Limitation:</strong> Must wait for episode termination to sum true <span class="math-inline">G_t</span>; fails completely on continuing tasks.</li>
+            <li><strong>Credit Assignment Problem:</strong> Within one episode, MC credits every visited state with the same final outcome—even states that only wandered—so it relies on massive sample averaging.</li>
+            <li><strong>TD(0) Bootstrapping:</strong> Updates the value of the state just left immediately toward <span class="math-inline">r + γ V(s′)</span>, anchored by the terminal reward.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+  <div class="well-header">
+    <span class="well-title">Random-Walk Chain · Same Episode, Two Learners</span>
+    <div class="well-controls">
+      <button type="button" class="btn btn-primary" onclick="rwStep()">Step</button>
+      <button type="button" class="btn btn-secondary" onclick="rwRun(1)">Run Episode</button>
+      <button type="button" class="btn btn-secondary" onclick="rwRun(10)">Run 10</button>
+      <button type="button" class="btn btn-toggle" onclick="rwReset()">Reset</button>
+    </div>
+  </div>
+  <div class="viz-frame" style="min-height: 250px;"><svg id="rw-svg" viewBox="0 0 470 248" aria-label="Value estimates of TD and Monte Carlo on a random-walk chain"></svg></div>
+  <div class="telemetry-grid">
+    <div class="telemetry-tile"><span class="telemetry-label">Episodes</span><span class="telemetry-val is-sky" id="rw-ep">0</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">TD RMS Error</span><span class="telemetry-val is-mint" id="rw-td-err">0.224</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">MC RMS Error</span><span class="telemetry-val is-coral" id="rw-mc-err">0.224</span></div>
+    <div class="telemetry-tile tile-wide"><span class="telemetry-label">TD Update</span><span class="telemetry-val is-small is-mint" id="td-status"></span></div>
+    <div class="telemetry-tile tile-wide"><span class="telemetry-label">Monte Carlo Update</span><span class="telemetry-val is-small is-coral" id="mc-status"></span></div>
+  </div>
+</div>
+      </article>
+
+      <!-- SLIDE 7: SARSA, EXPECTED SARSA, Q-LEARNING -->
+      <article class="slide-card" data-slide="6">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 08 / 12</span>
+            <span class="coord-label">On-Policy vs. Off-Policy</span>
+          </div>
+          <h2 class="slide-title">SARSA, Expected SARSA &amp; <em>Q-Learning</em></h2>
+          <p class="slide-thesis">Choosing the next bootstrap target separates evaluating the exploratory policy from directly learning Q*.</p>
+          <ul class="key-points">
+            <li><strong>SARSA (On-Policy):</strong> Bootstraps from the actually sampled action <span class="math-inline">Q(s′, a′)</span> chosen by behavior policy <span class="math-inline">π</span>.</li>
+            <li><strong>Expected SARSA (On-Policy):</strong> Averages across all next actions weighted by <span class="math-inline">π(a′|s′)</span>, lowering update variance.</li>
+            <li><strong>Q-Learning (Off-Policy):</strong> Updates toward <span class="math-inline">max Q(s′, a′)</span>, estimating <span class="math-inline">Q*</span> directly. In this tiny maze the three curves almost overlap; the gap shows up in larger or riskier tasks.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Backup Diagram &amp; Sample Efficiency</span>
+            <div class="well-controls" id="s7-controls">
+              <button type="button" class="btn btn-toggle" onclick="selectTdAlgo(0, this)">SARSA</button>
+              <button type="button" class="btn btn-toggle" onclick="selectTdAlgo(1, this)">Expected SARSA</button>
+              <button type="button" class="btn btn-toggle is-selected-brass" onclick="selectTdAlgo(2, this)">Q-Learning</button>
+            </div>
+          </div>
+          <div class="viz-frame" style="min-height: 230px;">
+            <svg viewBox="0 0 460 220" aria-hidden="true">
+              <!-- Left: Backup Tree -->
+              <text x="95" y="20" text-anchor="middle" class="svg-label-strong">BACKUP TARGET</text>
+              <circle cx="95" cy="48" r="10" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="2"></circle>
+              <text x="114" y="52" class="svg-label-sky">s, a</text>
+              <line x1="95" y1="58" x2="95" y2="96" class="svg-line-sky"></line>
+              <text x="110" y="82" class="svg-label-mint">r</text>
+              <circle cx="95" cy="106" r="10" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"></circle>
+              <text x="114" y="110" class="svg-label">s′</text>
+              <!-- Branches -->
+              <line id="b-left" x1="95" y1="116" x2="45" y2="165" class="svg-line-context"></line>
+              <line id="b-mid" x1="95" y1="116" x2="95" y2="165" class="svg-line-context"></line>
+              <line id="b-right" x1="95" y1="116" x2="145" y2="165" class="svg-line-brass"></line>
+              <circle id="n-left" cx="45" cy="172" r="7" fill="var(--data-context)"></circle>
+              <circle id="n-mid" cx="95" cy="172" r="7" fill="var(--data-context)"></circle>
+              <circle id="n-right" cx="145" cy="172" r="8" fill="var(--data-1)"></circle>
+              <text id="b-caption" x="95" y="204" text-anchor="middle" class="svg-label-brass">MAX Q(s′, a′)</text>
+
+              <!-- Divider -->
+              <line x1="195" y1="16" x2="195" y2="206" class="svg-gridline"></line>
+
+              <text x="330" y="20" text-anchor="middle" class="svg-label-strong">LEARNING CURVES · 150 RUNS</text>
+              <line x1="225" y1="175" x2="435" y2="175" stroke="var(--outline)" stroke-width="1.2"></line>
+              <line x1="225" y1="38" x2="225" y2="175" stroke="var(--outline)" stroke-width="1.2"></line>
+              <line x1="225" y1="38" x2="435" y2="38" class="svg-gridline"></line>
+              <text x="220" y="42" text-anchor="end" class="svg-label">−5</text>
+              <text x="220" y="178" text-anchor="end" class="svg-label">−30</text>
+              <text x="440" y="34" text-anchor="end" class="svg-label" style="font-size:9px">optimal return</text>
+              <path id="curve-sarsa" d="" class="svg-line-context" opacity="0.6"></path>
+              <path id="curve-esarsa" d="" class="svg-line-context" opacity="0.6"></path>
+              <path id="curve-q" d="" class="svg-line-brass"></path>
+              <text x="330" y="196" text-anchor="middle" class="svg-label">EPISODES → (RETURN ↑)</text>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Policy Type</span>
+              <span class="telemetry-val is-brass" id="s7-type">Off-Policy (Learns Q*)</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Update Target</span>
+              <span class="telemetry-val is-sky" id="s7-target">r_t + γ max Q(s',a')</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Avg Return (First 40 Ep)</span>
+              <span class="telemetry-val is-mint" id="s7-eff">Highest</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: DEEP Q-NETWORKS & DOPAMINE TD ERROR -->
+      <article class="slide-card" data-slide="7">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 09 / 12</span>
+            <span class="coord-label">Deep RL &amp; Neuroscience</span>
+          </div>
+          <h2 class="slide-title">Deep Q-Networks &amp; <em>Dopamine</em></h2>
+          <p class="slide-thesis">Neural nets generalize Q-learning to continuous states, while midbrain dopamine encodes the exact same TD prediction error.</p>
+          <div class="formula-box">
+            <span class="coord-label">Temporal Difference Error (δ_t)</span>
+            <div class="formula-math">
+              <span class="var-brass">δ</span><sub>t</sub> = <span class="var-mint">r</span><sub>t</sub> + <span class="var-sky">γ</span>V(s<sub>t+1</sub>) − V(s<sub>t</sub>)
+            </div>
+          </div>
+          <ul class="key-points">
+            <li><strong>Deep Q-Network (DQN):</strong> Replaces finite Q-tables with a neural net mapping continuous state vectors (e.g., Lunar Lander's 8 physics inputs) to discrete action values.</li>
+            <li><strong>Reward Prediction Error (Schultz, 1990s):</strong> Monkey dopamine neurons stop firing at apple juice once a cue predicts it, shifting backward to the earliest predictor.</li>
+            <li><strong>Negative Surprise:</strong> Omitting an expected reward drops firing sharply below baseline (<span class="math-inline">δ_t &lt; 0</span>).</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+  <div class="well-header">
+    <span class="well-title">Schultz Experiment · TD-Learning Simulation of δ</span>
+    <div class="well-controls" id="s8-controls">
+      <button type="button" class="btn btn-toggle is-selected-brass" onclick="setDopaminePhase(0, this)">1. Naive</button>
+      <button type="button" class="btn btn-toggle" onclick="setDopaminePhase(1, this)">2. 1-Cue</button>
+      <button type="button" class="btn btn-toggle" onclick="setDopaminePhase(2, this)">3. 2-Cue</button>
+      <button type="button" class="btn btn-toggle" onclick="setDopaminePhase(3, this)">4. Omitted</button>
+      <button type="button" class="btn btn-secondary" onclick="dpMore()">+5 Trials</button>
+    </div>
+  </div>
+  <div class="viz-frame" style="min-height: 220px;">
+    <svg viewBox="0 0 460 200" aria-hidden="true">
+      <line x1="96" y1="22" x2="96" y2="165" class="svg-gridline"></line>
+      <line x1="199" y1="22" x2="199" y2="165" class="svg-gridline"></line>
+      <line x1="322" y1="22" x2="322" y2="165" class="svg-gridline"></line>
+      <line x1="25" y1="100" x2="435" y2="100" stroke="var(--outline)" stroke-width="1"></line>
+      <g id="dp-bars"></g>
+      <text x="96" y="184" text-anchor="middle" class="svg-label">INSTRUCTION CUE</text>
+      <text x="199" y="184" text-anchor="middle" class="svg-label">TRIGGER LIGHT</text>
+      <text x="322" y="184" text-anchor="middle" class="svg-label">APPLE JUICE</text>
+      <text x="30" y="94" class="svg-label">δ = 0</text>
+    </svg>
+  </div>
+  <div class="telemetry-grid">
+    <div class="telemetry-tile"><span class="telemetry-label">Dominant Spike</span><span class="telemetry-val is-brass" id="s8-spike">At Juice Delivery</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">TD Error Meaning</span><span class="telemetry-val is-sky" id="s8-meaning">Unexpected Reward (δ &gt; 0)</span></div>
+    <div class="telemetry-tile"><span class="telemetry-label">Training Trials</span><span class="telemetry-val" id="s8-trials">0</span></div>
+  </div>
+</div>
+      </article>
+
+      <!-- SLIDE 9: POLICY GRADIENTS & CONTINUOUS ACTIONS -->
+      <article class="slide-card" data-slide="8">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 10 / 12</span>
+            <span class="coord-label">Policy Gradients</span>
+          </div>
+          <h2 class="slide-title">Direct Optimization &amp; <em>Continuous</em> Control</h2>
+          <p class="slide-thesis">To handle infinite continuous actions, policy gradients ascend objective J(θ) by scaling action probabilities by their advantage.</p>
+          <div class="formula-box">
+            <span class="coord-label">Policy Gradient Theorem</span>
+            <div class="formula-math">
+              ∇<sub>θ</sub><span class="var-brass">J</span>(θ) = 𝔼[ Σ ∇<sub>θ</sub> log π<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>) · <span class="var-mint">A</span><sub>t</sub> ]
+            </div>
+          </div>
+          <ul class="key-points">
+            <li><strong>Beyond Q-Tables:</strong> Value-based max over actions fails in continuous robot joints; policies output mean <span class="math-inline">μ</span> and spread <span class="math-inline">σ</span> directly.</li>
+            <li><strong>Advantage A_t = Q − V:</strong> Subtracting state baseline <span class="math-inline">V(s_t)</span> measures relative quality and sharply lowers gradient variance.</li>
+            <li><strong>Modern Algorithms:</strong> PPO and SAC use surrogate objectives and entropy regularization for stable locomotion.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Gaussian Policy · REINFORCE Learning</span>
+            <div class="well-controls">
+              <button type="button" class="btn btn-primary" onclick="pgStep(1)">Sample 1 Action</button>
+              <button type="button" class="btn btn-secondary" onclick="pgStep(25)">Train +25</button>
+              <button type="button" class="btn btn-toggle" onclick="pgReset()">Reset</button>
+            </div>
+          </div>
+          <div class="viz-frame" style="min-height: 220px;">
+            <svg viewBox="0 0 460 210" aria-hidden="true">
+              <line x1="30" y1="165" x2="430" y2="165" stroke="var(--outline)" stroke-width="1.2"></line>
+              <line x1="230" y1="25" x2="230" y2="165" class="svg-gridline"></line>
+              <text x="230" y="184" text-anchor="middle" class="svg-label">CONTINUOUS TORQUE ACTION a ∈ [-3, +3]</text>
+              <!-- Target Optimal Zone -->
+              <rect x="300" y="159" width="50" height="12" rx="2" fill="var(--mint-tint)" stroke="var(--data-3)" stroke-width="1"></rect>
+              <text x="325" y="203" text-anchor="middle" class="svg-label-mint">TARGET a = 1.5</text><text x="230" y="16" text-anchor="middle" class="svg-label">reward r = −(a − 1.5)²</text>
+              <!-- Bell Curve -->
+              <path id="pg-area" d="" fill="var(--brass-tint)"></path>
+              <path id="pg-curve" d="" class="svg-line-brass"></path>
+              <!-- Mean marker -->
+              <line id="pg-mean-line" x1="230" y1="35" x2="230" y2="165" stroke="var(--primary)" stroke-dasharray="4 3" stroke-width="1.5"></line>
+              <!-- Sampled Action Dot -->
+              <circle id="pg-sample-dot" cx="290" cy="165" r="6" fill="var(--data-3)"></circle>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Mean (μ)</span>
+              <span class="telemetry-val is-brass" id="pg-mu">0.00</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Std Dev (σ)</span>
+              <span class="telemetry-val is-sky" id="pg-sigma">0.85</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Last Sample (a)</span>
+              <span class="telemetry-val is-mint" id="pg-last">+1.15</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Advantage (A)</span>
+              <span class="telemetry-val" id="pg-adv">—</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: ACTOR-CRITIC & STRIATUM -->
+      <article class="slide-card" data-slide="9">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 11 / 12</span>
+            <span class="coord-label">Actor–Critic &amp; Brain Anatomy</span>
+          </div>
+          <h2 class="slide-title">Actor–Critic &amp; <em>The Striatum</em></h2>
+          <p class="slide-thesis">Separating action selection (Actor) from TD value evaluation (Critic) mirrors functional circuits inside the human basal ganglia.</p>
+          <ul class="key-points">
+            <li><strong>The Actor (π_θ):</strong> Outputs stochastic action distributions directly, retaining natural exploration without <span class="math-inline">ε</span>-greedy heuristics.</li>
+            <li><strong>The Critic (V_φ):</strong> Evaluates states via TD learning, feeding TD error <span class="math-inline">δ_t</span> as both value update and policy advantage.</li>
+            <li><strong>Striatum Parallel (2008):</strong> Dopaminergic TD signals project jointly to the <strong>ventral striatum</strong> (Critic) and <strong>dorsolateral striatum</strong> (Actor).</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Dual Signal Flow · RL ↔ Striatum</span>
+            <div class="well-controls">
+              <button type="button" class="btn btn-primary" onclick="pulseActorCritic()">Pulse TD Error (δ_t)</button>
+            </div>
+          </div>
+          <div class="viz-frame" style="min-height: 240px;">
+            <svg viewBox="0 0 470 230" aria-hidden="true">
+              <!-- Left Column: Computational RL -->
+              <text x="115" y="20" text-anchor="middle" class="svg-label-strong">ACTOR–CRITIC RL</text>
+              <rect id="ac-critic" x="35" y="40" width="160" height="54" rx="6" class="svg-box-sky"></rect>
+              <text x="115" y="64" text-anchor="middle" class="svg-label-sky">CRITIC · V_φ(s)</text>
+              <text x="115" y="81" text-anchor="middle" class="svg-label" style="font-size:10px">Evaluates State Return</text>
+
+              <rect id="ac-actor" x="35" y="146" width="160" height="54" rx="6" class="svg-box-brass"></rect>
+              <text x="115" y="170" text-anchor="middle" class="svg-label-brass">ACTOR · π_θ(a|s)</text>
+              <text x="115" y="187" text-anchor="middle" class="svg-label">Selects Action a_t</text>
+
+              <!-- TD Error Bus -->
+              <path d="M 115 94 L 115 144" class="svg-line-mint svg-flow" marker-end="url(#arrow-mint)"></path>
+              <text x="126" y="123" class="svg-label-mint">δ_t (TD Error)</text>
+
+              <!-- Divider -->
+              <line x1="235" y1="16" x2="235" y2="214" class="svg-gridline"></line>
+
+              <!-- Right Column: Brain Striatum -->
+              <text x="355" y="20" text-anchor="middle" class="svg-label-strong">HUMAN STRIATUM</text>
+              <!-- Stylized brain silhouette -->
+              <path d="M 275 130 C 265 75, 315 38, 375 44 C 425 48, 445 95, 430 142 C 418 175, 375 182, 345 174 C 315 190, 282 172, 275 130 Z" class="svg-box"></path>
+              <!-- Ventral Striatum -->
+              <ellipse id="brain-ventral" cx="348" cy="126" rx="40" ry="18" class="svg-box-sky"></ellipse>
+              <text x="348" y="130" text-anchor="middle" class="svg-label-sky" style="font-size:9.5px">VENTRAL</text>
+              <!-- Dorsolateral Striatum -->
+              <ellipse id="brain-dorsal" cx="358" cy="84" rx="48" ry="18" class="svg-box-brass"></ellipse>
+              <text x="358" y="88" text-anchor="middle" class="svg-label-brass" style="font-size:9.5px">DORSOLATERAL</text>
+              <!-- Dopamine Source -->
+              <circle cx="322" cy="166" r="8" fill="var(--data-3)"></circle>
+              <line x1="325" y1="158" x2="342" y2="142" class="svg-line-mint svg-flow"></line>
+              <line x1="320" y1="158" x2="328" y2="100" class="svg-line-mint svg-flow"></line>
+              <text x="355" y="210" text-anchor="middle" class="svg-label-mint">DOPAMINE δ_t PROJECTION</text>
+              <circle id="ac-dot" r="5" cx="115" cy="94" opacity="0" style="fill:var(--data-3)"></circle>
+              <circle id="dp-dot1" r="5" cx="325" cy="158" opacity="0" style="fill:var(--data-3)"></circle>
+              <circle id="dp-dot2" r="5" cx="320" cy="158" opacity="0" style="fill:var(--data-3)"></circle>
+            </svg>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Critic ↔ Brain</span>
+              <span class="telemetry-val is-sky">Ventral Striatum</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Actor ↔ Brain</span>
+              <span class="telemetry-val is-brass">Dorsolateral Striatum</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Pulse State</span>
+              <span class="telemetry-val is-mint" id="ac-pulse-state">Press Pulse</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: FRONTIERS & LIMITATIONS -->
+      <article class="slide-card" data-slide="10">
+        <div class="slide-narrative">
+          <div class="slide-meta-row">
+            <span class="slide-number-badge">Slide 12 / 12</span>
+            <span class="coord-label">Challenges &amp; Future Research</span>
+          </div>
+          <h2 class="slide-title">Beyond <em>Model-Free</em> Trial and Error</h2>
+          <p class="slide-thesis">Bridging RL into physical robotics demands world models and expert demonstrations to conquer sample inefficiency.</p>
+          <ul class="key-points">
+            <li><strong>Brittleness &amp; Cost:</strong> Rainbow DQN required 18M frames (~83 hours at 60 fps) on Atari; runs often fail on different random seeds.</li>
+            <li><strong>Model-Based RL:</strong> Learning <span class="math-inline">P(s', r | s, a)</span> powers tree-search planning (MuZero) and imagined rollouts (DreamerV3 in Minecraft).</li>
+            <li><strong>Imitation &amp; Inverse RL:</strong> DAgger fixes compounding cloning drift; Inverse Q-Learning infers reward goals from 20–30 demos.</li>
+          </ul>
+        </div>
+        <div class="observation-well">
+          <div class="well-header">
+            <span class="well-title">Paradigm Explorer · Beyond Model-Free</span>
+          </div>
+          <div class="frontier-grid" id="s11-grid">
+            <button type="button" class="frontier-btn is-selected" onclick="selectFrontier(0, this)">
+              <span class="coord-label">01 · Model-Free RL</span>
+              <strong>Rainbow DQN / PPO</strong>
+              <span style="font-size: 0.85rem; color: var(--on-surface-variant);">18M frames (~83 hrs)</span>
+            </button>
+            <button type="button" class="frontier-btn" onclick="selectFrontier(1, this)">
+              <span class="coord-label">02 · Model-Based RL</span>
+              <strong>MuZero &amp; DreamerV3</strong>
+              <span style="font-size: 0.85rem; color: var(--on-surface-variant);">Plans &amp; dreams internally</span>
+            </button>
+            <button type="button" class="frontier-btn" onclick="selectFrontier(2, this)">
+              <span class="coord-label">03 · Imitation Learning</span>
+              <strong>Behavioral Cloning &amp; DAgger</strong>
+              <span style="font-size: 0.85rem; color: var(--on-surface-variant);">Learns directly from expert</span>
+            </button>
+            <button type="button" class="frontier-btn" onclick="selectFrontier(3, this)">
+              <span class="coord-label">04 · Inverse RL</span>
+              <strong>Inverse Q-Learning</strong>
+              <span style="font-size: 0.85rem; color: var(--on-surface-variant);">20–30 expert demos</span>
+            </button>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Core Mechanism</span>
+              <span class="telemetry-val is-brass" id="f-mech">Trial &amp; Error Without Physics</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Key Advantage</span>
+              <span class="telemetry-val is-mint" id="f-adv">No Domain Model Required</span>
+            </div>
+            <div class="telemetry-tile">
+              <span class="telemetry-label">Primary Bottleneck</span>
+              <span class="telemetry-val is-coral" id="f-lim">Extreme Sample Cost &amp; Seed Variance</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <footer class="deck-footer">
+      <button type="button" class="btn btn-secondary" id="btn-prev" onclick="prevSlide()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="progress-cluster">
+        <div class="progress-caption">
+          <span id="footer-slide-label">Slide 01 / 12 · Cover</span>
+          <span>Keys: ← / →</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width: 8.33%;"></div>
+        </div>
+        <div class="sources-note">
+          Sources: Sutton &amp; Barto (Reinforcement Learning: An Introduction); OpenAI Spinning Up; Gonkee RL Transcript; Schultz et al. (1997); O'Doherty et al. (2008).
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-next" onclick="nextSlide()">
+        <span>Next Slide</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    const SLIDES_META = [
+      { title: `Cover`, kicker: `Title Page`, summary: `Foundations of Reinforcement Learning — University of Djilali Bounaama, Khemis Miliana.` },
+      { title: `Learning Through Interaction`, kicker: `Trial & Error`, summary: `Agent–environment loop and breakthroughs from Atari to robotics.` },
+      { title: `Where Does the Agent End?`, kicker: `Agency Boundary`, summary: `Direct control defines the boundary across nested abstraction levels.` },
+      { title: `The Markov Property & MDP Chain`, kicker: `MDP Formalism`, summary: `Memoryless state transitions and velocity sufficiency.` },
+      { title: `Return & Discount Factor γ`, kicker: `Reward Dynamics`, summary: `Balancing immediate temptations against cumulative delayed payoffs.` },
+      { title: `Value Baselines & Exploration`, kicker: `V(s), Q(s,a), ε-Greedy`, summary: `A robot learns a 5×3 maze with Q-learning and ε-greedy exploration.` },
+      { title: `Monte Carlo vs. Temporal Difference`, kicker: `Credit Assignment`, summary: `Episodic averaging vs. step-by-step bootstrapping.` },
+      { title: `SARSA, Expected SARSA & Q-Learning`, kicker: `On vs. Off-Policy`, summary: `Backup targets and sample efficiency differences.` },
+      { title: `Deep Q-Networks & Dopamine`, kicker: `DQN & Schultz (1990s)`, summary: `Neural function approximation and midbrain TD prediction error.` },
+      { title: `Direct Optimization & Continuous Control`, kicker: `Policy Gradients`, summary: `Gaussian policies, advantage baselines, and continuous torques.` },
+      { title: `Actor–Critic & The Striatum`, kicker: `Basal Ganglia`, summary: `Actor/Critic architecture mirrored in ventral & dorsolateral striatum.` },
+      { title: `Beyond Model-Free Trial and Error`, kicker: `Research Frontiers`, summary: `World models (MuZero, DreamerV3), DAgger, and Inverse RL.` }
+    ];
+
+    const $ = id => document.getElementById(id);
+    const setTxt = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function tween(ms, fn) {
+      return new Promise(function(res) {
+        const t0 = performance.now();
+        (function f(t) { const k = clamp((t - t0) / ms, 0, 1); fn(1 - Math.pow(1 - k, 3)); k < 1 ? requestAnimationFrame(f) : res(); })(t0);
+      });
+    }
+    function pick(box, btn, cls) { if (box) box.querySelectorAll('button').forEach(function(b) { b.classList.remove(cls); }); if (btn) btn.classList.add(cls); }
+
+    let currentSlide = 0;
+    let overviewOpen = false;
+
+    function renderDeckChrome() {
+      const pills = document.getElementById('slide-pills');
+      const overview = document.getElementById('overview-grid');
+      if (pills) {
+        pills.innerHTML = SLIDES_META.map(function(s, idx) {
+          const num = String(idx + 1).padStart(2, '0');
+          const cls = idx === currentSlide ? 'pill-btn is-active' : 'pill-btn';
+          return `<button type="button" class="${cls}" onclick="goToSlide(${idx})" title="${s.title}">${num}</button>`;
+        }).join('');
+      }
+      if (overview) {
+        overview.innerHTML = SLIDES_META.map(function(s, idx) {
+          const num = String(idx + 1).padStart(2, '0');
+          const cls = idx === currentSlide ? 'overview-card is-current' : 'overview-card';
+          return `<button type="button" class="${cls}" onclick="selectFromOverview(${idx})">
+            <span class="coord-label">Slide ${num} · ${s.kicker}</span>
+            <h3>${s.title}</h3>
+            <p>${s.summary}</p>
+          </button>`;
+        }).join('');
+      }
+    }
+
+    function updateSlideUI() {
+      const cards = document.querySelectorAll('.slide-card');
+      cards.forEach(function(card, idx) {
+        if (!overviewOpen && idx === currentSlide) {
+          card.classList.add('is-active');
+        } else {
+          card.classList.remove('is-active');
+        }
+      });
+
+      const overview = document.getElementById('overview-grid');
+      const btnOverview = document.getElementById('btn-overview');
+      if (overview) {
+        overview.classList.toggle('is-active', overviewOpen);
+      }
+      if (btnOverview) {
+        btnOverview.classList.toggle('is-selected-brass', overviewOpen);
+      }
+
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === SLIDES_META.length - 1;
+
+      const label = document.getElementById('footer-slide-label');
+      const fill = document.getElementById('progress-fill');
+      const meta = SLIDES_META[currentSlide];
+      if (label && meta) {
+        const num = String(currentSlide + 1).padStart(2, '0');
+        label.textContent = `Slide ${num} / ${SLIDES_META.length} · ${meta.title}`;
+      }
+      if (fill) {
+        fill.style.width = `${((currentSlide + 1) / SLIDES_META.length) * 100}%`;
+      }
+      renderDeckChrome();
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= SLIDES_META.length) return;
+      currentSlide = index;
+      overviewOpen = false;
+      updateSlideUI();
+      try { history.replaceState(null, '', '#s' + (index + 1)); } catch (e) {}
+      window.scrollTo(0, 0);
+    }
+
+    function nextSlide() {
+      if (currentSlide < SLIDES_META.length - 1) {
+        goToSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      }
+    }
+
+    function toggleOverview() {
+      overviewOpen = !overviewOpen;
+      updateSlideUI();
+    }
+
+    function selectFromOverview(index) {
+      overviewOpen = false;
+      goToSlide(index);
+    }
+
+    document.addEventListener('keydown', function(e) {
+      const t = e.target && e.target.tagName;
+      if (t === 'INPUT' || t === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+      else if (e.key === 'Home') goToSlide(0);
+      else if (e.key === 'End') goToSlide(SLIDES_META.length - 1);
+      else if (e.key === 'o' || e.key === 'O') toggleOverview();
+      else if (e.key === 'Escape' && overviewOpen) toggleOverview();
+    });
+    (function() {
+      let sx = 0, sy = 0;
+      document.addEventListener('touchstart', function(e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      document.addEventListener('touchend', function(e) {
+        if (e.target.closest && e.target.closest('input, button, svg')) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 70 && Math.abs(dy) < 40) dx < 0 ? nextSlide() : prevSlide();
+      }, { passive: true });
+    })();
+    /* --- Slide 1: Milestones --- */
+    const MILESTONES = [
+      { year: `2013 · Atari DQN`, agent: `DQN Policy`, env: `Atari Frame Buffer`, state: `Raw Screen Pixels`, action: `Joystick Moves` },
+      { year: `2016 · AlphaGo`, agent: `Policy + Tree Search`, env: `19×19 Go Board`, state: `Stone Positions`, action: `Board Coordinates` },
+      { year: `2018 · OpenAI Five`, agent: `PPO Team Agents`, env: `Dota 2 Arena`, state: `20k+ Game Features`, action: `Abilities & Movement` },
+      { year: `2019 · Rubik's Hand`, agent: `Domain-Rand Policy`, env: `Physical Cube & Hand`, state: `Finger Angles & Pose`, action: `24 Joint Torques` }
+    ];
+
+    function selectMilestone(idx, btn) {
+      const m = MILESTONES[idx];
+      if (!m) return;
+      const box = document.getElementById('s1-controls');
+      if (box) {
+        box.querySelectorAll('button').forEach(function(b) { b.classList.remove('is-selected-brass'); });
+      }
+      if (btn) btn.classList.add('is-selected-brass');
+      const set = function(id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      set('s1-year', m.year);
+      set('s1-agent-sub', m.agent);
+      set('s1-env-sub', m.env);
+      set('s1-state', m.state);
+      set('s1-action', m.action);
+    }
+
+    /* --- Slide 2: Boundary Switcher --- */
+    const BOUNDARIES = [
+      { cy: 138, rx: 52, ry: 29, tag: `AGENT BOUNDARY: PROGRAM A`, agent: `Brain`, action: `Neural Firing`, env: `Limbs & Joints`, state: `Joint Angles` },
+      { cy: 132, rx: 102, ry: 56, tag: `AGENT BOUNDARY: PROGRAM B`, agent: `Driver Body`, action: `Limb Movements`, env: `Car Controls`, state: `Speedometer & Wheel` },
+      { cy: 126, rx: 151, ry: 82, tag: `AGENT BOUNDARY: PROGRAM C`, agent: `Whole Vehicle`, action: `Steer / Throttle`, env: `Road & Traffic`, state: `Lanes & Other Cars` }
+    ];
+
+    function setBoundaryLevel(idx, btn) {
+      const b = BOUNDARIES[idx];
+      if (!b) return;
+      const box = document.getElementById('s2-controls');
+      if (box) {
+        box.querySelectorAll('button').forEach(function(el) { el.classList.remove('is-selected-brass'); });
+      }
+      if (btn) btn.classList.add('is-selected-brass');
+      const ring = document.getElementById('s2-boundary-ring');
+      if (ring) {
+        const f = { rx: +ring.getAttribute('rx'), ry: +ring.getAttribute('ry'), cy: +ring.getAttribute('cy') };
+        tween(450, function(e) { ['rx', 'ry', 'cy'].forEach(function(k) { ring.setAttribute(k, (f[k] + (b[k] - f[k]) * e).toFixed(1)); }); });
+      }
+      const set = function(id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      set('s2-boundary-tag', b.tag);
+      set('s2-agent', b.agent);
+      set('s2-action', b.action);
+      set('s2-env', b.env);
+      set('s2-state', b.state);
+    }
+
+    /* --- Slide 3: Ball catch (real physics) --- */
+const S3 = { markov: false, running: false, raf: 0, hits: { f: [0, 0], t: [0, 0] } };
+function setMarkovMode(m) {
+  S3.markov = m; S3.running = false; cancelAnimationFrame(S3.raf);
+  $('s3-btn-non').classList.toggle('is-selected', !m);
+  $('s3-btn-yes').classList.toggle('is-selected-brass', m);
+  $('s3-zone').style.display = m ? 'none' : 'block';
+  $('s3-zone-lbl').style.display = m ? 'none' : 'block';
+  ['s3-vel', 's3-land'].forEach(id => $(id).style.display = 'none');
+  $('s3-ball').setAttribute('cx', 30); $('s3-ball').setAttribute('cy', 150);
+  $('s3-trail').setAttribute('points', '');
+  setPad(335); $('s3-msg').textContent = 'Press “Throw Ball”';
+  setTxt('s3-vec', m ? '[ x, y, vₓ, v_y ]' : '[ x, y ]');
+  const st = $('s3-status');
+  st.textContent = m ? 'Satisfied (Sufficient)' : 'Violated (Ambiguous)';
+  st.className = m ? 'telemetry-val is-mint' : 'telemetry-val is-coral';
+  setTxt('s3-pred', m ? 'One Unique Landing Point' : 'Many Possible Landings');
+  s3Rate();
+}
+function setPad(x) { $('s3-paddle').setAttribute('x', (x - 38).toFixed(1)); S3.pad = x; }
+function s3Rate() {
+  const h = S3.hits[S3.markov ? 't' : 'f'];
+  setTxt('s3-rate', h[1] ? `${h[0]} / ${h[1]} caught` : '— no throws yet');
+}
+function throwBall() {
+  if (S3.running) return;
+  const g = 200, x0 = 30, y0 = 150, T = 1.4 + Math.random() * 0.5, xL = 250 + Math.random() * 170;
+  const vx = (xL - x0) / T, vy = (176 - y0 - 0.5 * g * T * T) / T, SPEED = 90;
+  let t = 0, last = performance.now(), pad = 335; const trail = [];
+  S3.running = true; setPad(pad); $('s3-msg').textContent = '';
+  function frame(now) {
+    if (!S3.running) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t = Math.min(T, t + dt);
+    const x = x0 + vx * t, y = y0 + vy * t + 0.5 * g * t * t, vyt = vy + g * t;
+    let target = x;
+    if (S3.markov) { const tl = (-vyt + Math.sqrt(Math.max(0, vyt * vyt + 2 * g * (176 - y)))) / g; target = x + vx * tl; }
+    pad += clamp(target - pad, -SPEED * dt, SPEED * dt); setPad(pad);
+    $('s3-ball').setAttribute('cx', x.toFixed(1)); $('s3-ball').setAttribute('cy', y.toFixed(1));
+    trail.push(`${x.toFixed(0)},${y.toFixed(0)}`); $('s3-trail').setAttribute('points', trail.join(' '));
+    if (S3.markov) {
+      const v = $('s3-vel'), l = $('s3-land'); v.style.display = l.style.display = 'block';
+      v.setAttribute('x1', x); v.setAttribute('y1', y); v.setAttribute('x2', x + vx * 0.22); v.setAttribute('y2', y + vyt * 0.22);
+      l.setAttribute('cx', target.toFixed(1));
+    }
+    setTxt('s3-vec', S3.markov ? `[${x | 0}, ${y | 0}, ${vx | 0}, ${vyt | 0}]` : `[${x | 0}, ${y | 0}]`);
+    if (t >= T) {
+      const ok = Math.abs(pad - xL) <= 40, h = S3.hits[S3.markov ? 't' : 'f'];
+      h[1]++; if (ok) h[0]++; S3.running = false; s3Rate(); $('s3-vel').style.display = 'none';
+      const m = $('s3-msg'); m.textContent = ok ? 'CAUGHT' : 'MISSED'; m.style.fill = ok ? 'var(--data-3)' : 'var(--data-4)';
+      return;
+    }
+    S3.raf = requestAnimationFrame(frame);
+  }
+  S3.raf = requestAnimationFrame(frame);
+}
+
+/* --- Slide 4: Discount calculator --- */
+function updateGamma(val) {
+  const g = parseFloat(val), r = [-1, -g, -g * g, 20 * g * g * g];
+  const G = r.reduce((s, v) => s + v, 0), A = 5;
+  const f = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2);
+  setTxt('gamma-readout', g.toFixed(2));
+  r.forEach((v, i) => { setTxt('d-t' + i, f(v)); $('b-t' + i).style.width = Math.max(2, Math.abs(v) / 20 * 100) + '%'; });
+  $('b-a0').style.width = (A / 20 * 100) + '%';
+  setTxt('g-delayed', f(G)); setTxt('g-myopic', f(A));
+  const win = G > A;
+  $('path-myopic').classList.toggle('is-winner', !win); $('path-delayed').classList.toggle('is-winner', win);
+  const w = $('gamma-winner'); w.textContent = win ? 'Path B (Farsighted)' : 'Path A (Myopic)';
+  w.className = win ? 'telemetry-val is-brass' : 'telemetry-val is-sky';
+}
+
+/* --- Slide 5: 5x3 maze, animated robot, Q-learning --- */
+const MAZE_START = { c: 0, r: 1 };
+const ACTIONS = [{ dc: 0, dr: -1, arrow: '↑' }, { dc: 0, dr: 1, arrow: '↓' }, { dc: -1, dr: 0, arrow: '←' }, { dc: 1, dr: 0, arrow: '→' }];
+const M = { gamma: 0.8, alpha: 0.3, eps: 0.25, maxSteps: 30, q: [], seen: [], n: 0, ret: null, pos: { c: 0, r: 1 }, trail: [], busy: false, token: 0, last: '—' };
+const isWall = (c, r) => c === 2 && r === 1, isGoal = (c, r) => c === 4 && r === 1;
+function mzInit() {
+  M.q = [0, 1, 2].map(() => [0, 1, 2, 3, 4].map(() => [0, 0, 0, 0]));
+  M.seen = [0, 1, 2].map(() => [false, false, false, false, false]);
+}
+function mzMove(c, r, a) {
+  let nc = c + ACTIONS[a].dc, nr = r + ACTIONS[a].dr;
+  if (nc < 0 || nc > 4 || nr < 0 || nr > 2 || isWall(nc, nr)) { nc = c; nr = r; }
+  return { c: nc, r: nr };
+}
+const mzMax = (c, r) => isGoal(c, r) ? 0 : Math.max(...M.q[r][c]);
+function mzBest(c, r, rand) {
+  const v = M.q[r][c], m = Math.max(...v), ids = v.map((x, i) => x === m ? i : -1).filter(i => i >= 0);
+  return rand ? ids[Math.floor(Math.random() * ids.length)] : ids[0];
+}
+function mzStep(c, r) {
+  const a = Math.random() < M.eps ? Math.floor(Math.random() * 4) : mzBest(c, r, true);
+  const n = mzMove(c, r, a), goal = isGoal(n.c, n.r), rew = goal ? 0 : -1;
+  const target = rew + (goal ? 0 : M.gamma * mzMax(n.c, n.r)), old = M.q[r][c][a];
+  M.q[r][c][a] = old + M.alpha * (target - old); M.seen[r][c] = true;
+  M.last = `Q(${c},${r},${ACTIONS[a].arrow}): ${old.toFixed(2)} → ${M.q[r][c][a].toFixed(2)}`;
+  return { n, rew };
+}
+function mzGreedy() {
+  let c = 0, r = 1;
+  for (let s = 1; s <= 20; s++) { const n = mzMove(c, r, mzBest(c, r, false)); c = n.c; r = n.r; if (isGoal(c, r)) return s; }
+  return null;
+}
+function mzLock(on) { document.querySelectorAll('#maze-controls .lockable').forEach(b => b.disabled = on); }
+async function mazeStepEpisode() {
+  if (M.busy) return;
+  M.busy = true; const tok = ++M.token; mzLock(true);
+  let { c, r } = MAZE_START, ret = 0; M.pos = { c, r }; M.trail = [{ c, r }]; renderMaze();
+  for (let s = 0; s < M.maxSteps; s++) {
+    await sleep(280); if (tok !== M.token) return;
+    const st = mzStep(c, r); c = st.n.c; r = st.n.r; ret += st.rew;
+    M.pos = { c, r }; M.trail.push({ c, r }); renderMaze();
+    if (isGoal(c, r)) break;
+  }
+  await sleep(250); if (tok !== M.token) return;
+  M.n++; M.ret = ret; M.busy = false; mzLock(false); renderMaze();
+}
+function mazeTrain(n) {
+  if (M.busy) return;
+  for (let i = 0; i < n; i++) {
+    let c = 0, r = 1, ret = 0;
+    for (let s = 0; s < M.maxSteps; s++) { const st = mzStep(c, r); c = st.n.c; r = st.n.r; ret += st.rew; if (isGoal(c, r)) break; }
+    M.n++; M.ret = ret;
+  }
+  M.pos = { ...MAZE_START }; M.trail = []; renderMaze();
+}
+function mazeReset() {
+  M.token++; M.busy = false; mzLock(false); mzInit();
+  M.n = 0; M.ret = null; M.last = '—'; M.pos = { ...MAZE_START }; M.trail = []; renderMaze();
+}
+function updateEpsilon(v) { M.eps = parseFloat(v); setTxt('eps-readout', M.eps.toFixed(2)); }
+function placeRobot() {
+  const g = $('maze-grid'), rb = $('maze-robot'); if (!g || !rb) return;
+  const cell = g.children[M.pos.r * 5 + M.pos.c]; if (!cell || !cell.offsetWidth) return;
+  const s = Math.min(cell.offsetWidth, cell.offsetHeight) * 0.46;
+  rb.style.width = rb.style.height = s + 'px';
+  rb.style.transform = `translate(${cell.offsetLeft + cell.offsetWidth - s - 4}px, ${cell.offsetTop + 4}px)`;
+}
+function renderMaze() {
+  const grid = $('maze-grid'); if (!grid) return;
+  let html = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+    const trail = M.trail.some(p => p.c === c && p.r === r) ? ' is-trail' : '';
+    if (isWall(c, r)) { html += `<div class="maze-cell is-wall"><span class="maze-coord">${c},${r}</span><span class="maze-q">WALL</span></div>`; continue; }
+    if (isGoal(c, r)) { html += `<div class="maze-cell is-goal${trail}"><span class="maze-coord">${c},${r}</span><span class="maze-arrow">★</span><span class="maze-q">GOAL 0</span></div>`; continue; }
+    const v = mzMax(c, r), seen = M.seen[r][c];
+    const bg = seen ? `background:color-mix(in srgb, var(--primary) ${Math.round(10 + 30 * clamp(1 + v / 5, 0, 1))}%, var(--surface-container));` : '';
+    html += `<div class="maze-cell${trail}" style="${bg}"><span class="maze-coord">${c},${r}</span><span class="maze-arrow">${seen ? ACTIONS[mzBest(c, r, false)].arrow : '·'}</span><span class="maze-q">${v.toFixed(2)}</span></div>`;
+  }
+  grid.innerHTML = html; placeRobot();
+  const gp = M.n ? mzGreedy() : null;
+  setTxt('maze-ep', String(M.n)); setTxt('maze-ret', M.ret === null ? '—' : String(M.ret));
+  setTxt('maze-greedy', gp ? `${gp} steps (best: 6)` : (M.n ? 'Not reliable yet, keep training' : 'Not learned yet')); setTxt('maze-last', M.last);
+}
+
+/* --- Slide 6: Monte Carlo vs TD on a random-walk chain --- */
+const RW = { td: [.5, .5, .5, .5, .5], mc: [.5, .5, .5, .5, .5], cur: 2, path: [2], done: false, ep: 0, alpha: 0.15, tdLast: -1, mcFired: false, tdMsg: 'Press Step to start an episode', mcMsg: 'Waiting for the episode to end' };
+const RW_TRUE = [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6], RW_NAMES = ['A', 'B', 'C', 'D', 'E'];
+function rwStep() {
+  if (RW.done) { RW.cur = 2; RW.path = [2]; RW.done = false; }
+  const s = RW.cur, n = s + (Math.random() < 0.5 ? -1 : 1), term = n < 0 || n > 4, r = n > 4 ? 1 : 0;
+  RW.td[s] += RW.alpha * ((term ? r : RW.td[n]) - RW.td[s]); RW.tdLast = s; RW.path.push(n); RW.cur = n; RW.mcFired = false;
+  RW.tdMsg = term ? `Updated ${RW_NAMES[s]} toward the final reward ${r}` : `Updated ${RW_NAMES[s]} now, bootstrapping from V(${RW_NAMES[n]})`;
+  if (term) {
+    RW.done = true; RW.ep++; RW.mcFired = true;
+    const visits = RW.path.filter(x => x >= 0 && x <= 4);
+    visits.forEach(x => RW.mc[x] += RW.alpha * (r - RW.mc[x]));
+    RW.mcMsg = `Episode over: ${visits.length} visits all pulled toward G = ${r}`;
+  } else RW.mcMsg = `Waiting… ${RW.path.length - 1} step${RW.path.length > 2 ? 's' : ''} buffered, nothing learned yet`;
+  rwRender();
+}
+function rwRun(k) { for (let i = 0; i < k; i++) { do { rwStep(); } while (!RW.done); } }
+function rwReset() { RW.td = [.5, .5, .5, .5, .5]; RW.mc = [.5, .5, .5, .5, .5]; RW.cur = 2; RW.path = [2]; RW.done = false; RW.ep = 0; RW.tdLast = -1; RW.mcFired = false; RW.tdMsg = 'Press Step to start an episode'; RW.mcMsg = 'Waiting for the episode to end'; rwRender(); }
+function rwRender() {
+  const xs = i => 45 + i * 63.3, rms = a => Math.sqrt(a.reduce((s, v, i) => s + (v - RW_TRUE[i]) ** 2, 0) / 5);
+  const lab = ['0', 'A', 'B', 'C', 'D', 'E', '+1']; let h = '';
+  for (let i = 0; i < 6; i++) h += `<line x1="${xs(i)}" y1="34" x2="${xs(i + 1)}" y2="34" class="svg-line-context"/>`;
+  for (let i = 0; i < 7; i++) {
+    const cur = RW.cur + 1 === i, vis = RW.path.includes(i - 1);
+    h += `<circle cx="${xs(i)}" cy="34" r="15" class="${cur ? 'svg-box-brass' : vis ? 'svg-box-sky' : 'svg-box'}"/><text x="${xs(i)}" y="38" text-anchor="middle" class="${cur ? 'svg-label-brass' : 'svg-label'}">${lab[i]}</text>`;
+  }
+  [{ k: 'td', x0: 20, t: 'TD(0) · UPDATES EVERY STEP', col: 'var(--data-3)' }, { k: 'mc', x0: 250, t: 'MONTE CARLO · UPDATES AT END', col: 'var(--data-4)' }].forEach(p => {
+    h += `<text x="${p.x0 + 100}" y="84" text-anchor="middle" class="svg-label" style="fill:${p.col}">${p.t}</text>`;
+    RW[p.k].forEach((v, i) => {
+      const bx = p.x0 + 10 + i * 40, bh = v * 100, hot = p.k === 'td' ? i === RW.tdLast : RW.mcFired && RW.path.includes(i);
+      h += `<rect x="${bx}" y="${215 - bh}" width="28" height="${bh}" rx="2" fill="${p.col}" fill-opacity=".55" stroke="${hot ? 'var(--primary)' : p.col}" stroke-width="${hot ? 2.5 : 1}"/>`;
+      h += `<line x1="${bx - 3}" x2="${bx + 31}" y1="${215 - RW_TRUE[i] * 100}" y2="${215 - RW_TRUE[i] * 100}" stroke="var(--on-surface)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+      h += `<text x="${bx + 14}" y="231" text-anchor="middle" class="svg-label" style="font-size:10px">${RW_NAMES[i]} ${v.toFixed(2)}</text>`;
+    });
+  });
+  h += `<text x="235" y="246" text-anchor="middle" class="svg-label" style="font-size:10px">dashed tick = true value</text>`;
+  $('rw-svg').innerHTML = h;
+  setTxt('rw-ep', String(RW.ep)); setTxt('rw-td-err', rms(RW.td).toFixed(3)); setTxt('rw-mc-err', rms(RW.mc).toFixed(3));
+  setTxt('td-status', RW.tdMsg); setTxt('mc-status', RW.mcMsg);
+}
+
+/* --- Slide 7: SARSA / Expected SARSA / Q-learning, real simulation --- */
+const SIM = {}, SIM_EPS = 80;
+function simEG(q, eps) {
+  if (Math.random() < eps) return Math.floor(Math.random() * 4);
+  const m = Math.max(...q), ids = q.map((x, i) => x === m ? i : -1).filter(i => i >= 0);
+  return ids[Math.floor(Math.random() * ids.length)];
+}
+function simAlgo(algo, E, R) {
+  const eps = 0.1, al = 0.3, g = 0.8, cur = new Array(E).fill(0);
+  for (let run = 0; run < R; run++) {
+    const q = Array.from({ length: 15 }, () => [0, 0, 0, 0]);
+    for (let ep = 0; ep < E; ep++) {
+      let c = 0, r = 1, ret = 0, a = simEG(q[r * 5 + c], eps);
+      for (let s = 0; s < 30; s++) {
+        const n = mzMove(c, r, a), goal = isGoal(n.c, n.r), rew = goal ? 0 : -1; ret += rew;
+        let na = null, tg = rew;
+        if (!goal) {
+          const qn = q[n.r * 5 + n.c];
+          if (algo === 'sarsa') { na = simEG(qn, eps); tg = rew + g * qn[na]; }
+          else if (algo === 'esarsa') { const gi = qn.indexOf(Math.max(...qn)); let ex = 0; for (let i = 0; i < 4; i++) ex += (eps / 4 + (i === gi ? 1 - eps : 0)) * qn[i]; tg = rew + g * ex; }
+          else tg = rew + g * Math.max(...qn);
+        }
+        const i = r * 5 + c; q[i][a] += al * (tg - q[i][a]);
+        if (goal) break;
+        c = n.c; r = n.r; a = algo === 'sarsa' ? na : simEG(q[r * 5 + c], eps);
+      }
+      cur[ep] += ret;
+    }
+  }
+  return cur.map(v => v / R);
+}
+function simAll() {
+  ['sarsa', 'esarsa', 'q'].forEach(a => SIM[a] = simAlgo(a, SIM_EPS, 150));
+  const score = a => SIM[a].slice(0, 40).reduce((s, v) => s + v, 0) / 40;
+  const order = ['sarsa', 'esarsa', 'q'].sort((a, b) => score(b) - score(a));
+  ['sarsa', 'esarsa', 'q'].forEach(a => { SIM[a].score = score(a); SIM[a].rank = order.indexOf(a) + 1; });
+  const ys = v => 38 + (-5 - v) / 25 * 137;
+  [['sarsa', 'curve-sarsa'], ['esarsa', 'curve-esarsa'], ['q', 'curve-q']].forEach(([k, id]) => {
+    const sm = SIM[k].map((_, i, arr) => { const w = arr.slice(Math.max(0, i - 4), i + 1); return w.reduce((s, v) => s + v, 0) / w.length; });
+    $(id).setAttribute('d', sm.map((v, i) => `${i ? 'L' : 'M'} ${(225 + i / (SIM_EPS - 1) * 210).toFixed(1)} ${clamp(ys(v), 38, 175).toFixed(1)}`).join(' '));
+  });
+}
+const TD_ALGOS = [
+  { type: 'On-Policy (Evaluates π)', target: 'r + γ Q(s′, a′)', caption: 'SAMPLED ACTION a′', branches: [true, false, false], k: 'sarsa', curve: 'curve-sarsa' },
+  { type: 'On-Policy (Low Variance)', target: 'r + γ Σ π(a′|s′) Q(s′, a′)', caption: 'EXPECTATION Σ π·Q', branches: [true, true, true], k: 'esarsa', curve: 'curve-esarsa' },
+  { type: 'Off-Policy (Learns Q*)', target: 'r + γ max Q(s′, a′)', caption: 'MAX Q(s′, a′)', branches: [false, false, true], k: 'q', curve: 'curve-q' }
+];
+function selectTdAlgo(idx, btn) {
+  const alg = TD_ALGOS[idx]; if (!alg) return;
+  pick($('s7-controls'), btn, 'is-selected-brass');
+  ['left', 'mid', 'right'].forEach((s, i) => {
+    $('b-' + s).setAttribute('class', alg.branches[i] ? 'svg-line-brass' : 'svg-line-context');
+    $('n-' + s).setAttribute('fill', alg.branches[i] ? 'var(--data-1)' : 'var(--data-context)');
+  });
+  TD_ALGOS.forEach(a => { const el = $(a.curve), on = a === alg; el.setAttribute('class', on ? 'svg-line-brass' : 'svg-line-context'); el.setAttribute('opacity', on ? '1' : '0.6'); });
+  setTxt('b-caption', alg.caption); setTxt('s7-type', alg.type); setTxt('s7-target', alg.target);
+  const s = SIM[alg.k]; if (s) setTxt('s7-eff', `${s.score.toFixed(1)} avg return · rank ${s.rank}/3`);
+}
+
+/* --- Slide 8: Dopamine as a real TD-error simulation --- */
+const DP = { ins: 3, trg: 8, rew: 14, g: 0.97, a: 0.3, mode: 2, V: new Array(15).fill(0), n: 0, shown: new Array(20).fill(0), tok: 0 };
+const dpX = t => 34 + t * 20.6, dpS0 = () => DP.mode === 2 ? DP.ins : DP.trg;
+function dpDelta(omit) {
+  const o = new Array(20).fill(0), s0 = dpS0();
+  for (let t = 1; t <= 14; t++) o[t] = (t === 14 && !omit ? 1 : 0) + DP.g * (t < 14 && t >= s0 ? DP.V[t] : 0) - (t - 1 >= s0 ? DP.V[t - 1] : 0);
+  return o;
+}
+function dpTrain(n) {
+  const s0 = dpS0();
+  for (let k = 0; k < n; k++, DP.n++) for (let t = s0 + 1; t <= 14; t++)
+    DP.V[t - 1] += DP.a * ((t === 14 ? 1 : 0) + DP.g * (t < 14 ? DP.V[t] : 0) - DP.V[t - 1]);
+}
+function dpDraw() {
+  DP.shown.forEach((d, t) => {
+    const b = $('dp-bar-' + t), h = Math.abs(d) * 65;
+    b.setAttribute('y', (d >= 0 ? 100 - h : 100).toFixed(1)); b.setAttribute('height', Math.max(0.01, h).toFixed(1));
+    b.setAttribute('fill', d >= 0 ? 'var(--data-1)' : 'var(--data-4)');
+  });
+}
+async function dpShow(omit) {
+  const from = DP.shown.slice(), to = dpDelta(omit), tok = ++DP.tok;
+  await tween(450, e => { if (tok === DP.tok) { DP.shown = from.map((f, i) => f + (to[i] - f) * e); dpDraw(); } });
+  if (tok !== DP.tok) return;
+  let mi = 0; to.forEach((v, i) => { if (Math.abs(v) > Math.abs(to[mi])) mi = i; });
+  const m = to[mi]; let spike, meaning;
+  if (Math.abs(m) < 0.08) { spike = 'No Clear Spike'; meaning = 'Everything Predicted (δ ≈ 0)'; }
+  else if (mi === 14 && m < 0) { spike = 'Dip at Missing Juice'; meaning = 'Negative TD Error (δ < 0)'; }
+  else if (mi === 14) { spike = 'At Juice Delivery'; meaning = 'Unexpected Reward (δ > 0)'; }
+  else if (mi === DP.ins && DP.mode === 2) { spike = 'At Instruction Cue'; meaning = 'Earliest Predictor Captures δ'; }
+  else if (mi === DP.trg && DP.mode === 1) { spike = 'At Trigger Light'; meaning = 'Cue Predicts Juice (Juice δ = 0)'; }
+  else { spike = `Mid-Learning (t = ${mi})`; meaning = 'Error Propagating Backward'; }
+  setTxt('s8-spike', spike); setTxt('s8-meaning', meaning); setTxt('s8-trials', String(DP.n));
+}
+function setDopaminePhase(idx, btn) {
+  pick($('s8-controls'), btn, 'is-selected-brass');
+  DP.mode = idx === 1 ? 1 : 2; DP.V.fill(0); DP.n = 0;
+  if (idx > 0) dpTrain(300);
+  dpShow(idx === 3);
+}
+function dpMore() { pick($('s8-controls'), null, 'is-selected-brass'); dpTrain(5); dpShow(false); }
+
+/* --- Slide 9: REINFORCE on a Gaussian policy --- */
+const PG = { mu: 0, ls: Math.log(0.85), b: -3, a: 1.15, r: null, A: null, T: 1.5 };
+const pgMap = a => 230 + a / 3 * 190;
+function pgRand() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+function pgStep(n) {
+  for (let i = 0; i < n; i++) {
+    const s = Math.exp(PG.ls), m0 = PG.mu, a = clamp(m0 + s * pgRand(), -3, 3), r = -((a - PG.T) * (a - PG.T)), A = r - PG.b;
+    PG.b = 0.9 * PG.b + 0.1 * r;
+    PG.mu = clamp(m0 + 0.06 * A * (a - m0), -2.5, 2.5);
+    PG.ls = clamp(PG.ls + 0.03 * A * ((a - m0) * (a - m0) / (s * s) - 1), Math.log(0.3), Math.log(1.5));
+    PG.a = a; PG.r = r; PG.A = A;
+  }
+  renderGaussian();
+}
+function pgReset() { Object.assign(PG, { mu: 0, ls: Math.log(0.85), b: -3, a: 1.15, r: null, A: null }); renderGaussian(); }
+function renderGaussian() {
+  const s = Math.exp(PG.ls); let dc = '', da = 'M 40 165 ';
+  for (let i = 0; i <= 80; i++) {
+    const a = -3 + i / 80 * 6, z = (a - PG.mu) / s, p = Math.exp(-0.5 * z * z) / (s * Math.sqrt(2 * Math.PI));
+    const x = pgMap(a).toFixed(1), y = (165 - Math.min(135, p * 100)).toFixed(1);
+    dc += `${i ? ' L' : 'M'} ${x} ${y}`; da += `L ${x} ${y} `;
+  }
+  $('pg-curve').setAttribute('d', dc); $('pg-area').setAttribute('d', da + 'L 420 165 Z');
+  const mx = pgMap(PG.mu).toFixed(1); $('pg-mean-line').setAttribute('x1', mx); $('pg-mean-line').setAttribute('x2', mx);
+  const dot = $('pg-sample-dot'); dot.setAttribute('cx', pgMap(PG.a).toFixed(1));
+  dot.setAttribute('fill', PG.A === null || PG.A >= 0 ? 'var(--data-3)' : 'var(--data-4)');
+  const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  setTxt('pg-mu', sg(PG.mu)); setTxt('pg-sigma', s.toFixed(2)); setTxt('pg-last', sg(PG.a));
+  setTxt('pg-adv', PG.A === null ? '—' : sg(PG.A));
+}
+
+/* --- Slide 10: Actor-critic pulse --- */
+let acBusy = false;
+async function pulseActorCritic() {
+  if (acBusy) return; acBusy = true;
+  const els = ['ac-actor', 'ac-critic', 'brain-dorsal', 'brain-ventral'].map($);
+  setTxt('ac-pulse-state', 'δ broadcasting…'); els.forEach(e => e.style.strokeWidth = '3.5');
+  const dots = [['ac-dot', 115, 94, 115, 144], ['dp-dot1', 325, 158, 342, 144], ['dp-dot2', 320, 158, 328, 102]];
+  await tween(800, e => dots.forEach(([id, x0, y0, x1, y1]) => {
+    const d = $(id); d.setAttribute('cx', x0 + (x1 - x0) * e); d.setAttribute('cy', y0 + (y1 - y0) * e);
+    d.setAttribute('opacity', e < 0.1 ? e * 10 : e > 0.85 ? (1 - e) / 0.15 : 1);
+  }));
+  await sleep(200);
+  els.forEach(e => e.style.strokeWidth = ''); setTxt('ac-pulse-state', 'Actor & Critic Updated'); acBusy = false;
+}
+
+/* --- Slide 11: Frontiers --- */
+    const FRONTIERS = [
+      { mech: `Trial & Error Without Physics`, adv: `No Domain Model Required`, lim: `Extreme Sample Cost & Seed Variance` },
+      { mech: `Learned Transition Model P(s',r|s,a)`, adv: `Simulated Dreams & Tree Planning`, lim: `Model Bias in Complex Environments` },
+      { mech: `Direct Policy Cloning + DAgger`, adv: `Zero Reward Engineering Needed`, lim: `Requires Human Labeling on Drift` },
+      { mech: `Infer Reward / Q* from Demos`, adv: `20–30 Demos for Atari & Robotics`, lim: `Ambiguous Multiple Reward Explanations` }
+    ];
+
+    function selectFrontier(idx, btn) {
+      const f = FRONTIERS[idx];
+      if (!f) return;
+      const grid = document.getElementById('s11-grid');
+      if (grid) {
+        grid.querySelectorAll('button').forEach(function(b) { b.classList.remove('is-selected'); });
+      }
+      if (btn) btn.classList.add('is-selected');
+      const setTxt = function(id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt('f-mech', f.mech);
+      setTxt('f-adv', f.adv);
+      setTxt('f-lim', f.lim);
+    }
+
+    /* Init */
+    window.addEventListener('DOMContentLoaded', function() {
+      $('dp-bars').innerHTML = Array.from({ length: 20 }, function(_, t) { return '<rect id="dp-bar-' + t + '" x="' + (dpX(t) - 6).toFixed(1) + '" y="100" width="12" height="0.01" rx="2"/>'; }).join('');
+      (function() {
+        const gk = /([α-ωΑ-Ω]+)/;
+        document.querySelectorAll('.coord-label, .well-title, .control-label-row label, .telemetry-label, .slide-number-badge').forEach(function(el) {
+          Array.from(el.childNodes).forEach(function(n) {
+            if (n.nodeType === 3 && gk.test(n.nodeValue)) {
+              const span = document.createElement('span');
+              span.innerHTML = n.nodeValue.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/([α-ωΑ-Ω]+)/g, '<span style="text-transform:none">$1</span>');
+              n.replaceWith(...span.childNodes);
+            }
+          });
+        });
+      })();
+      mzInit(); renderMaze(); rwRender(); renderGaussian();
+      updateGamma(0.8);
+      dpTrain(0); DP.shown = dpDelta(false); dpDraw();
+      simAll(); selectTdAlgo(2, document.querySelector('#s7-controls .is-selected-brass'));
+      setMarkovMode(false);
+      const orig = updateSlideUI;
+      updateSlideUI = function() { orig(); requestAnimationFrame(placeRobot); };
+      window.addEventListener('resize', placeRobot);
+      const m = /^#s(\d+)$/.exec(location.hash);
+      goToSlide(m ? +m[1] - 1 : 0);
+      window.scrollTo(0, 0);
+    });
+  </script>
+</body>
+</html>
